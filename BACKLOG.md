@@ -10,10 +10,13 @@ file. Slices and their order: `docs/architecture.md` §8.
   run beside it; a small-strip batch stack (about 25 frames, sigma-clipped, batches merged at the end) might. Measure first on
   the board: free PSRAM and internal RAM during a guided session, card time per frame, lost frames at 10 s and 26 s.
 
-- [ ] **A slanted strip at the top of every binned frame has its colours one row off** (user's phone test, 2026-12-23): above a line
-  from about row 75 at the left to row 0 at the right the bright Bayer channel sits in the other row (GRBG below, one row shifted
-  above), seen in RAW frames since 2026-12-08, 1 s to 20 s, both flips. The single frame has it, so stacking is not the cause. The
-  valid-pixel rule leaves out rows 0-11 only. Find the cause (the 12 missing rows of 960? the DMA copy?), else mask the strip.
+- [ ] **A slanted strip at the top of every binned frame is sheared, so its colours are one row off** (user's phone test, 2026-12-23).
+  Measured on recorded frames (2026-12-23): rows 0-75 lie 68 + 16 px per row to the side, which adds up to one full row (1280 px) at row 76,
+  so the Bayer pattern is one row off above it; the same at 0.02 s and 1 s. Those lines arrive 1264 bytes long. Likely cause, not proven
+  on a board: the driver's binned HD init leaves the ISP offset 16 x 8 (`3810-3813`, `ratio_table` 32,16 halved), made for a window with
+  that margin (0-2623 x 0-1951); `setupBin2` sets the window to exactly 2560x1920 and never writes the offset, so 16 columns are
+  missing (and maybe the 12 rows of 960). To try on Iris: the offset at 0, or the driver's window with its offset. Then old masters
+  no longer fit in the strip; the valid-pixel rule leaves out rows 0-11 only.
 - (2026-12-22) The update check can name a version that is not published yet: GitHub's `releases.atom` lists a pushed tag
   before its release is out. Skip an entry without release files, or check the release first.
 - (bench 2026-12-22, twice) After a USB flash in two esptool calls (`--after no-reset`, then `--before no-reset`) Iris stayed
