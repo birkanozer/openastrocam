@@ -313,9 +313,18 @@ file. Slices and their order: `docs/architecture.md` §8.
 - [ ] Guide log on the card (`/OAC/LOGS`) in PHD2's text format: error and pulse per frame. Never the hour angle or Alt/Az: they give
   the site away.
 - [ ] Star size of each frame in the session text, with the outliers marked (today only star count and sky level).
+- [ ] After a night, Claude fetches the log from Iris and reads it for the user: causes and settings to try (user 2026-12-26). Write the
+  reading rules down (`docs/`), they are the start of m40's.
 - Notes: the logs decide whether a DEC resist switch, an RA rate trim or a predictive RA correction is worth building.
 ### m39-session-end — choose what the mount does when a session ends: keep tracking, stop, go home · status: planned after m38
 - [ ] Iris and page setting, "keep tracking" as today by default; skipped after any STOP or a client's move.
+### m40-night-report — the Pages site reads a guide log and says in plain words what went wrong · status: idea, after m38 and a few real nights
+- [ ] Find the way (user 2026-12-26: "let us look for a way to add the comments to our own analysis site"). First proposal: a page beside
+  the image compare page; the user picks the log file, it stays in the browser (as the compare page's files do), charts of RA and DEC
+  error and pulses, and fixed rules that name the likely cause (periodic error, polar drift, backlash, overcorrection, wind, cloud)
+  with the setting to try, in five languages. No AI service: it would need a key, a server and an upload.
+- Notes: PHD2 users can open their own logs too. Rules to compare with: Guide Insight (`assessment.cpp`, GPL-3.0-or-later, usable
+  with its notice). At one frame per 26 s sub fast errors do not show: the page must say so. Test the rules on real logs first.
 
 ## Fixes
 - [ ] **The automatic polar loop learns how ALT and AZ respond (user 2026-12-26, before the first alignment night):** compare the
