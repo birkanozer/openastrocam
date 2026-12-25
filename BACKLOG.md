@@ -296,7 +296,32 @@ file. Slices and their order: `docs/architecture.md` §8.
   once, and only for a run this page saw; the user's own STOP is no failure. On the board 2026-12-23: mount check end and own STOP.
 - [ ] an iPhone: place with the keyboard open and at the notch, VoiceOver. On Iris: Update all, Align, Measure sky ends.
 
+### m37-run-rescue — a long session survives a cloud, bad frames and the end of tracking, and says so · status: next, design open · est. at design
+- [ ] Guiding comes back after a cloud: today 5 unusable frames in a row end it until the next move, STOP or session end. Stay in
+  "lost", send no pulses, resume when the stars match again; start the drift window anew after the gap. Calibration keeps its hard end.
+- [ ] A frame that cannot be aligned stays out of the stack (today it goes in at zero offset and `frames_dropped` is always 0).
+  Keep today's way when most frames have too few stars; a bad first frame must not decide for all.
+- [ ] A session ends and stacks what it has when tracking ends by itself at the RA limit (the sky test already does, `hw/Bench.cpp`).
+  A STOP does not end a session: that rule stays.
+- [ ] DEC calibration with a large backlash: over 5 s of slack, starting on the south side, reads the DEC rate low (30 % at 8 s,
+  computed; the host test does not cover it). Repeat North until two steps agree; hint when a calibration looks wrong.
+- [ ] The phone warns when a session, dark run or guiding goes wrong: alert box plus a sound (a locked phone will probably stay
+  silent, say so in the wiki). Takes the Incoming item "Iris restarts during a session" with it.
+- Notes: from the review of open-astro and OG-star-tech (user 2026-12-26: all in, in this order). OGScope and OG-star-tracker are
+  CC BY-NC-SA: ideas only, no code, text or tables.
+### m38-guide-log — every night leaves a record: a guide log PHD2 tools can open, star size per frame · status: planned after m37
+- [ ] Guide log on the card (`/OAC/LOGS`) in PHD2's text format: error and pulse per frame. Never the hour angle or Alt/Az: they give
+  the site away.
+- [ ] Star size of each frame in the session text, with the outliers marked (today only star count and sky level).
+- Notes: the logs decide whether a DEC resist switch, an RA rate trim or a predictive RA correction is worth building.
+### m39-session-end — choose what the mount does when a session ends: keep tracking, stop, go home · status: planned after m38
+- [ ] Iris and page setting, "keep tracking" as today by default; skipped after any STOP or a client's move.
+
 ## Fixes
+- [ ] **The automatic polar loop learns how ALT and AZ respond (user 2026-12-26, before the first alignment night):** compare the
+  commanded and the measured change after round 1; opposite: reverse that axis and say so; no change: "the motor did not move the
+  mount". Today a wrong `:MAZ`/`:MAL` sign ends the run as "diverging". Small first move; judge only a change well above the solve
+  error, backlash looks like a weak response. (patch, `core/Solve`)
 - [ ] **Live view drops now and then (2026-12-22, older than v0.24):** 3 to 4 drops in 4 minutes on a strong signal, each at
   the 2 s limit for one frame. Seen again after the memory work; look at it with the live view on the page's port (m32 t07).
 - [ ] **AZ and ALT show IDLE a moment before their last position (2026-12-22):** the Adjust page shows the old value for up
