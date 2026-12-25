@@ -17,6 +17,8 @@ file. Slices and their order: `docs/architecture.md` §8.
   that margin (0-2623 x 0-1951); `setupBin2` sets the window to exactly 2560x1920 and never writes the offset, so 16 columns are
   missing (and maybe the 12 rows of 960). To try on Iris: the offset at 0, or the driver's window with its offset. Then old masters
   no longer fit in the strip; the valid-pixel rule leaves out rows 0-11 only.
+  Not explained yet: why the short lines end at row 76. Parked by the user (2026-12-25), no code changed; needs Iris on USB for a
+  test build and short frames, no Motus. The shear is regular, so old frames could be repaired afterwards (not planned).
 - (2026-12-22) The update check can name a version that is not published yet: GitHub's `releases.atom` lists a pushed tag
   before its release is out. Skip an entry without release files, or check the release first.
 - (bench 2026-12-22, twice) After a USB flash in two esptool calls (`--after no-reset`, then `--before no-reset`) Iris stayed
