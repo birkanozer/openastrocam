@@ -354,7 +354,8 @@ file. Slices and their order: `docs/architecture.md` §8.
 - [ ] **Check tab (user 2026-12-29):** + and - in separate plots, baseline and last run by line type, most text into the help. Also: a run
   saved as the baseline still reads "no baseline", one saved on the LCD has no curve, one noisy bin was marked as a binding spot, and the
   LCD and the page name the check differently. (patch)
-- [ ] **DEC speed:** 2000 ran well without a scope (0.83 deg/s; default 1300 gives 0.5). Try it with the scope on, then decide the default.
+- [ ] **DEC speed:** 2000 ran well without a scope (0.83 deg/s; default 1300 gives 0.5). The user wants it
+  faster still, later: try up to the row's maximum (2600), then with the scope on, then decide the default.
 - [ ] **The automatic polar loop learns how ALT and AZ respond (user 2026-12-26, before the first alignment night):** compare the
   commanded and the measured change after round 1; opposite: reverse that axis and say so; no change: "the motor did not move the
   mount". Today a wrong `:MAZ`/`:MAL` sign ends the run as "diverging". Small first move; judge only a change well above the solve
