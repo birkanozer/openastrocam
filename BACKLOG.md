@@ -103,6 +103,8 @@ file. Slices and their order: `docs/architecture.md` §8.
 ### m20-mount-check — RA and DEC load (TMC2209 StallGuard) against a baseline: belt tension, binding, balance · status: shipped v0.24.0 (experimental), hand test open ([design](plans/m20-mount-check/design.md), [plan](plans/m20-mount-check/plan.md))
 - [x] t01-t06 spike, Motus, LCD, Iris, guiding watch, page. Bench without hands 2026-12-23: seven full runs (RA 1201-1248, DEC 705-721 x0.1
   counts, about 4 % spread), STOP in every leg, from tracking, Iris restarted mid-run, baseline saved from the page.
+- Bench 2026-12-29: untouched runs agree within 2 %; a finger drag (twice) and the RA belt one turn tighter or looser were NOT seen.
+  LCD check, STOP and baseline save pass. DEC belt and balance not done. The user keeps the check for now, see m41.
 - [ ] **Hand test (about 40 min), decides whether m20 stays:** finger drag, belt one notch tighter, looser and back, balance pose with a
   weight. A notch must move the mean by more than 2.5 % (RA) or 5 % (DEC) and the first setting must read the same again. If not: take
   the check out or keep only the load graph.
@@ -309,10 +311,14 @@ file. Slices and their order: `docs/architecture.md` §8.
   silent, say so in the wiki). Takes the Incoming item "Iris restarts during a session" with it.
 - Notes: from the review of open-astro and OG-star-tech (user 2026-12-26: all in, in this order). OGScope and OG-star-tracker are
   CC BY-NC-SA: ideas only, no code, text or tables.
-### m38-guide-log — every night leaves a record: a guide log PHD2 tools can open, star size per frame · status: planned after m37
+### m38-guide-log — every night leaves a record: a guide log PHD2 tools can open, and what the mount did in each frame · status: planned after m37
 - [ ] Guide log on the card (`/OAC/LOGS`) in PHD2's text format: error and pulse per frame. Never the hour angle or Alt/Az: they give
   the site away.
-- [ ] Star size of each frame in the session text, with the outliers marked (today only star count and sky level).
+- [ ] Mount record of each frame in the session text (user 2026-12-29: did the mount cause trouble while tracking? It is nearly
+  hand-made): star shift in RA and DEC, the guide correction (guiding hides the error), star size and elongation, star count; outliers
+  marked. A summary goes into the stack FITS. Never the axis angle: with the time and the target it gives the longitude away.
+- [ ] Reading rules: a repeating RA swing = gear or pulley; a jump = binding, a belt tooth, a cable (or wind); a slow steady drift = polar
+  alignment or flexure; all stars fading = cloud, not the mount. Hints, not proof.
 - [ ] After a night, Claude fetches the log from Iris and reads it for the user: causes and settings to try (user 2026-12-26). Write the
   reading rules down (`docs/`), they are the start of m40's.
 - Notes: the logs decide whether a DEC resist switch, an RA rate trim or a predictive RA correction is worth building.
@@ -326,7 +332,29 @@ file. Slices and their order: `docs/architecture.md` §8.
 - Notes: PHD2 users can open their own logs too. Rules to compare with: Guide Insight (`assessment.cpp`, GPL-3.0-or-later, usable
   with its notice). At one frame per 26 s sub fast errors do not show: the page must say so. Test the rules on real logs first.
 
+### m41-load-scan — after a session, turn RA back over the arc it tracked and look for tight spots · status: idea, decide after the board and the boxes are built (user 2026-12-29)
+- [ ] First prove that the load reading sees a real bind: checks at several RA and DEC angles, no scope, then with the scope. The bench of
+  2026-12-29 did not see a finger drag or a belt turn (m20).
+- [ ] Full-travel test between a start and an end angle the user picks: load on the way; a camera frame of a fixed distant object before and
+  after (a window will do) shows lost steps or a jumped tooth.
+- [ ] The scan itself: 60 full steps/s against 0.46 while tracking, so 3 h (45 deg) take about 85 s one way. Needs new Motus code (the check
+  turns a fixed 256 full steps).
+- Notes: StallGuard cannot read while tracking (too slow); the load check and its baseline graph stay meanwhile.
+
 ## Fixes
+- [ ] **WiFi collapses with the camera on (bench 2026-12-29, v0.25.0-beta.1 and beta.2):** 87-100 % ping loss from Iris to the router, 0 % after
+  `cam off` (on, off, on again); the page and a WiFi update hang. Strength -55 to -66 dBm. Cause open: ribbon near the antenna, supply
+  or software. First the ESP32 alone on a PC's USB. **Blocks night use and the camera tests.** See also "Live view vs WiFi".
+- [ ] **An iPhone hardly reaches Iris (bench 2026-12-29):** camera off, same WiFi: the IP gives a connection error, `oac.local` is very slow;
+  a PC loads the page in 1.5-1.9 s at the same time.
+- [ ] **LCD Adjust page (user 2026-12-29):** lines in the order of use: axes, Step, Speed (new), Pos. Speed has the page's four choices, kept
+  per axis. (patch)
+- [ ] **LCD Settings:** one Motors menu with the driver and load checks inside, instead of Drivers and Motors (proposed to the user). (patch)
+- [ ] **Phone settings (user 2026-12-29):** hide most motor settings under Advanced; move "Location in images" from Optics to Setup. (patch)
+- [ ] **Check tab (user 2026-12-29):** + and - in separate plots, baseline and last run by line type, most text into the help. Also: a run
+  saved as the baseline still reads "no baseline", one saved on the LCD has no curve, one noisy bin was marked as a binding spot, and the
+  LCD and the page name the check differently. (patch)
+- [ ] **DEC speed:** 2000 ran well without a scope (0.83 deg/s; default 1300 gives 0.5). Try it with the scope on, then decide the default.
 - [ ] **The automatic polar loop learns how ALT and AZ respond (user 2026-12-26, before the first alignment night):** compare the
   commanded and the measured change after round 1; opposite: reverse that axis and say so; no change: "the motor did not move the
   mount". Today a wrong `:MAZ`/`:MAL` sign ends the run as "diverging". Small first move; judge only a change well above the solve
