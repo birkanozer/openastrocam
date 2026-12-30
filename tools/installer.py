@@ -1224,6 +1224,7 @@ def pick_port(asker, given):
 def flash_esp(image, asker, port, from_release=False):
     OUT.say("\n== Flash OAC Iris (ESP32)")
     OUT.say("  Unplug the controller <-> ESP32 cable while the ESP32's own USB is connected (two supplies, one board).")
+    OUT.say("  A hand-wired camera module: disconnect its Mini-360 too.")
     if asker.interactive:
         try:
             input("  Press Enter when the link cable is unplugged and the ESP32's USB is in... ")

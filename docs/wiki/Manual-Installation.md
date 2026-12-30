@@ -161,13 +161,15 @@ power the board up with it, or flash over ST-Link behind the bootloader. These b
 
 ## 7. Flash Iris (ESP32, USB)
 
-> **Unplug the link cable first.** It carries 15 V: never on the ESP32's own USB-C port or a computer.
+> **Unplug the link cable first.** It carries 15 V: never on the ESP32's own USB-C port or a computer. A hand-wired
+> camera module (no diode D1) also needs its Mini-360 disconnected.
 
 1. Unplug the link cable from the camera module.
 2. Connect the ESP32 board's own USB-C port to the computer with a data cable.
 3. In `firmware/iris/`: `pio run -e esp32s3cam -t upload`. This writes the bootloader, the partition table and the
    app. If the upload does not start: hold BOOT, tap RESET, release BOOT, try again.
-4. Unplug the USB cable, power Motus off, plug the link cable back in, power up.
+4. Unplug the USB cable, reconnect the Mini-360 if you disconnected it, power Motus off, plug the link cable
+   back in, power up.
 5. Join the WiFi **`OAC-Iris`** (password `oac12345`) and open `https://oac.local` or `https://192.168.4.1` (the browser
    warns once about the certificate: [Onboarding](Onboarding#the-certificate-warning)). Change
    the password straight away: [Onboarding](Onboarding).

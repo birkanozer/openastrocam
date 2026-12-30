@@ -90,7 +90,8 @@ bash install.sh [options]
      Robin Nano V3: `Robin_nano_v3.bin`) get the SD-card steps by default, or ST-Link behind the bootloader.
      The SKR Mini E3 V2 turns SWD off once OAC runs (PA14 drives its USB pull-up): over ST-Link the installer
      connects under reset, so wire the board's NRST (RST) pin to the ST-Link's RST too.
-   - ESP32: unplug the controller <-> ESP32 cable while the ESP32's own USB is connected, press Enter; it lists the USB
+   - ESP32: unplug the controller <-> ESP32 cable while the ESP32's own USB is connected (a hand-wired module:
+     disconnect its Mini-360 too), press Enter; it lists the USB
      serial ports (the ESP32-S3 is USB id 303A), uploads bootloader, partitions and app, then tells you the WiFi to
      join and to open `https://oac.local` (or `https://192.168.4.1`; the browser warns once about the certificate).
 

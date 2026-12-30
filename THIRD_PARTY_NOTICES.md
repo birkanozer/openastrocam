@@ -69,7 +69,7 @@ image links it (`Mount.cpp` plans the RA, DEC, AZ and ALT motion with it), so th
 
 The OpenAstroExplorer (OAE) mechanical design is by OpenAstroTech under **CC BY-NC 4.0**
 ([repository](https://github.com/OpenAstroTech/OpenAstroExplorer)). Nothing of it is redistributed here; the files in
-`hardware/` are own OpenSCAD designs for the camera module, camera arm and focus mount that fit an OAE.
+`hardware/` are own OpenSCAD designs for the boxes and the focus mount that fit an OAE.
 
 ## 2. Robin E3 firmware (`firmware/motus/`, env `robin_e3`)
 

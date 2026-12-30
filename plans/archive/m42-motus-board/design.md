@@ -33,7 +33,7 @@ the Robin goes into a box that comes in a later milestone.
 - A P-FET switched by VBUS itself (6.8 V zener + 2N7002, on above about 8-10 V, so a 12 V source sagging under load stays clear), not by the CH224A's PG: the
   datasheet does not say whether PG asserts after a fallback (the user's present module gets 15 V from a power bank
   when set to 20 V, and the board must stay on then). Gate driven fully on at any PD level from 12 V up. A 940 nF
-  gate-drain capacitor gives a slow start (bank inrush about 0.6 A at 20 V, about half the AO4407A single-pulse rating). Values in `hardware/motus-power-board/build.py`.
+  gate-drain capacitor gives a slow start (bank inrush about 0.6 A at 20 V, about half the AO4407A single-pulse rating). Values in `hardware/01_electronics/motus-power-board/build.py`.
 - Hold-up 4 x 1000 µF 35 V 12.5 x 20 mm lying flat (Rubycon YXJ), SMBJ22A TVS (20 V-safe), B540C back-flow Schottky (SMC, 5 A),
   2 A PTC on the link's VBUS (user: the Iris draw may grow). The 3 A fuse (BLX-A holder) was dropped at the user's request: the PD charger's
   own current limit covers a short.
@@ -44,7 +44,7 @@ the Robin goes into a box that comes in a later milestone.
 
 ## Robin E3 box and screen case (draft 8, not printed)
 
-`hardware/motus-box/motus_box.scad`, six printed parts:
+`hardware/02_enclosures/motus-box/motus_box.scad`, six printed parts:
 
 - `lid`: one piece over the power board and the Robin beside it, on the AZ motor side. Its four mount screws sit inside
   the wall corners. The front two go through the board's own holes; the rear two press on the board's edge with a foot.

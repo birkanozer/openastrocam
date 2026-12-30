@@ -277,9 +277,29 @@ gets an entry here, and a line there when a session could break it without knowi
   nebulae, and none is at hand. A nebula out of reach or without a usable brightness is "worth trying" on the Pages site, after the
   reached objects and never in their counts. A cluster with nebulosity (OpenNGC `Cl+N`) counts as an open cluster, M 42 apart; a
   nebula other than a planetary under 16 mag/arcsec2 as a whole (an assumption) has no usable brightness. Spec: `plans/m35-pages-calc/design.md`.
+- 2026-12-23 m36 Iris board: D1 (1N5819) between the Mini-360 OUT+ and the ESP32 5V pin. PC on the ESP32's USB without
+  the mount: unplug the link cable (a hand-wired module, no D1, also has its Mini-360 disconnected). Console with the link
+  connected: hand-wired modules only, Mini-360 disconnected; the v0.1 board cannot until it has a jumper at D1 (m36 t06).
+  Never link power and PC USB together. Spec: `plans/archive/m36-iris-perfboard/design.md`.
+- 2026-12-23 m36 t06, JP1: a 1x2 header with a shunt in series after D1 (D1 moved one row up). Console with the link
+  connected on this board: shunt off (the Mini-360 keeps feeding the ULN2003 and the motor), shunt on again only with
+  the PC's USB out. This replaces "the v0.1 board cannot" and "never link power and PC USB together" above: never let
+  link power and PC USB feed the ESP32 together.
 - 2026-12-30 No RTC on the Motus power board (m42, user): unnecessary effort. The phone already sets the clock when it connects,
   and Iris does it over the internet; an RTC would only help with the LCD alone, without phone and internet.
 - 2026-12-30 Hardware versions (user): every folder in `hardware/`, every PCB and every printed part has its own version from v0.1,
   and the number is in the file name. Rules and the current list: `hardware/README.md`. The Motus power board's "rev A" became v0.1.
+- 2026-12-30 m43 camera module PCB (user): ESP32-S3 and OV5640 stay (the ESP32-P4 idea is dropped: too much time and money),
+  on an own 55 x 55 mm board, all parts on one face (soldered by hand), NTC on a JST XH socket. `plans/archive/m43-iris-board/design.md`.
+- 2026-12-30 m43 (user): board 58 x 58 mm, the camera lies on the parts face with its lens through a hole in the exact middle, no ribbon
+  extension. The earlier camera boxes and the camera arm (`hardware/camera-cap/`, `hardware/camera-arm/`) are dropped and
+  removed; `hardware/02_enclosures/iris-box/` replaces them.
+- 2026-12-30 m36 perfboard dropped and removed (user): never built, the m43 PCB replaces it. Its JP1 rule goes with it: on the PCB JP1 only
+  switches the RX/TX lights. USB console with the link connected: hand-wired modules only, Mini-360 disconnected; on the PCB never both
+  cables until its bench check passes.
+- 2026-12-30 `hardware/` layout (user): `00_fabrication/` (order files, written only by scripts), `01_electronics/`, `02_enclosures/`. A move only:
+  no version went up. The camera board's folder `iris-pcb` is now `iris-board`.
+- 2026-12-31 The Iris board keeps four layers (user), although two would be about a third of the price: the ground plane under the camera bus,
+  antenna and USB stays unbroken, so there is less to go wrong on a first board. Inner copper 0.5 oz is enough.
 - 2026-12-30 Binned frames use the driver's sensor window with the ISP offset 16 x 7 (not 8: one row more keeps GRBG, so no colour code
   changes), which ends the slanted strip. Mode key `b2ispC`; old `b2ispB` masters serve only re-stacks of old runs.

@@ -154,7 +154,7 @@ Wires it all in the loop task: Iris's own commands, guide pulses and the one `:X
 ### Flash
 
 - `pio run -e esp32s3cam -t upload` over the board's own native USB port (it shows up as a COM port, `/dev/ttyACM*` on Linux, no UART chip).
-- Unplug the link cable first: it carries 15 V (README safety note).
+- Unplug the link cable first: it carries 15 V (README safety note); a hand-wired module also has its Mini-360 disconnected.
 
 ### Self-test
 

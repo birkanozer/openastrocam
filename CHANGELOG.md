@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Iris camera module board v0.1 (designed, not built):** one 58 x 58 mm, four-layer PCB with the ESP32-S3, camera socket, microSD, USB-C, Motus
+  link, focus motor driver and both converters, in `hardware/01_electronics/iris-board/`; its case is in `hardware/02_enclosures/iris-box/`.
+- **Order files for both boards** in `hardware/00_fabrication/`, with one merged parts list and an alternative for every passive part.
+
+### Changed
+- `hardware/` is sorted into `00_fabrication/`, `01_electronics/` and `02_enclosures/`.
+- **Box for the Robin E3:** lower wall towards the mount, ribs under the lid, room for the cables, and an assembly guide.
+
+### Removed
+- The older camera boxes and the camera arm (`hardware/camera-cap/`, `hardware/camera-arm/`); the Iris case replaces them.
+
 ## [v0.25.0-beta.3] - 2026-12-31
 
 **The camera change in this beta is not tried on a real board yet.** After the update take one short session of something lit and

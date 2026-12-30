@@ -337,12 +337,19 @@ file. Slices and their order: `docs/architecture.md` §8.
 - Notes: StallGuard cannot read while tracking (too slow); the load check and its baseline graph stay meanwhile.
 
 ### m42-motus-board — one power board for the Motus side, a box for the Robin E3, a hand-held screen case · status: designed, to print and to order ([design](plans/archive/m42-motus-board/design.md))
-- [ ] Print `lid` and `tray` first and try them on the mount with the Robin (`hardware/motus-box/`), then order the board
-  (`hardware/motus-power-board/fab/`). Ask Robotistan about the 0.15 mm gap and 0.4 mm drill, and for placement approval.
+- [ ] Print `lid` and `tray` first and try them on the mount with the Robin (`hardware/02_enclosures/motus-box/`), then order the board
+  (`hardware/00_fabrication/motus-power-board/`). Ask Robotistan about the 0.15 mm gap and 0.4 mm drill, and for placement approval.
 - [ ] Screen: check that the LCD's back says ENH12864Z-1 and that its cable passes the 16 x 13 mm notch before printing the case.
 - [ ] Board bring-up with nothing on J2, J3, J4 (its README): VBUS and +V at each jumper position, two chargers; what a charger without
   20 V does (15 V or 5 V); inrush; dropout hold time; then the Robin, then the link to Iris with the motors running.
 - [ ] After that: drop the prototype note in `docs/wiki/Hardware.md`.
+
+### m43-iris-board — one PCB for the whole camera module, and its case · status: designed, to order and to build ([design](plans/archive/m43-iris-board/design.md))
+- [ ] Order (`hardware/00_fabrication/README.md`): four layers stay, a two-layer version is not pursued (user 2026-12-31). Check stock on the day.
+- [ ] Printed solder stencils for both boards instead of steel ones (own branch, design first).
+- [ ] Solder, then the meter checks of the board's README before the first power-up, then the bench check in the design: rails at 12, 15 and
+  20 V, both cables, dark frame noise, WiFi strength, SD write, motor.
+- [ ] Status LED on GPIO48: firmware, off by default.
 
 ## Fixes
 - [ ] **WiFi collapses with the camera on (bench 2026-12-29, v0.25.0-beta.1 and beta.2):** 87-100 % ping loss from Iris to the router, 0 % after
@@ -581,12 +588,11 @@ file. Slices and their order: `docs/architecture.md` §8.
     temperatures (fan on / half / off), predict the middle one from the outer two, compare with the real one; keep the
     step size that holds the residual near the 3-5 C single-scale residual (0.13-0.42 ADU/px on 2026-12-08).
   - Check the presets again in the cold (weaker dark: more frames may pay, x1 gets worse).
-  - `hardware/camera-cap/README.md` if the box gets a heatsink (it has none today).
 - **Reachable objects later:** several nights stacked into one run (after m22).
 - **Finder camera follow-ups (finder presets shipped in round v0.21; waits for the finder's specs from the user:
   aperture, magnification, field).**
   - Hardware: a 3D-printed finder camera mount, afocal behind the finder's fixed eyepiece (fixes its focus), next to
-    `hardware/camera-cap/`.
+    `hardware/02_enclosures/iris-box/`.
   - Then a milestone, finder-to-main offset (~1 d, sky night): the finder never points exactly where the main tube does.
     A one-time calibration (centre a star in the main eyepiece, solve through the finder, store the offset in tube
     coordinates per finder preset) applied to every finder sync, Centre on target and "set true home"; recheck it if

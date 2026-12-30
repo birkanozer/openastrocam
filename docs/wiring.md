@@ -62,7 +62,7 @@ firmware disables JTAG and keeps SWD.**
 ## Focus motor in the camera module (decision 2026-11-26, power amended 2026-11-27)
 
 The focus 28BYJ-48 (stock, unipolar, five-wire, 5 V) plugs into the ULN2003 board **inside the camera
-module** (`hardware/camera-cap/`), and the ESP32-S3 CAM drives that board with 4 GPIOs:
+module**, and the ESP32-S3 CAM drives that board with 4 GPIOs:
 
 - Motor plug: a JST-XH 5-pin side-entry header in the module's end wall (cradle and window in the model);
   its five pins are wired to the ULN board's motor socket with a short pigtail.
@@ -182,8 +182,8 @@ carries serial and **15 V** (power for the camera module), **not USB**: see the 
 | D+ | A6, B6 | PA2 (USART2 TX), NeoPixel header, through 220 Ω | GPIO41 (RX, UART1) |
 | D- | A7, B7 | PA3 (USART2 RX), J24 BLTouch servo (GND, VCC, PA3 ⚠ order), through 220 Ω | GPIO42 (TX, UART1) |
 
-- Bench board (confirmed in the spike): ESP32-S3 rev v0.2, 16 MB flash (XMC, JEDEC 20 70 18), 8 MB PSRAM, native USB only (no UART bridge chip; firmware builds use USB CDC for `Serial`).
-- Flash layout: `firmware/iris/partitions_8mb.csv` (two 3 MB OTA app slots + about 1.9 MB LittleFS for data; the phone page is in the firmware image) uses the first 8 MB of the 16 MB; the rest is free. Flash and serial monitor go over the board's own USB-C port (a COM port); unplug the link cable first. Do not open that port with DTR/RTS asserted (it resets the board or enters download mode).
+- Bench board (confirmed in the spike): ESP32-S3 rev v0.2, 16 MB flash (XMC, JEDEC 20 70 18), 8 MB PSRAM, native USB only (no UART bridge chip; firmware builds use USB CDC for `Serial`). The board model is listed with two USB-C ports: check the native-USB note on the real board.
+- Flash layout: `firmware/iris/partitions_8mb.csv` (two 3 MB OTA app slots + about 1.9 MB LittleFS for data; the phone page is in the firmware image) uses the first 8 MB of the 16 MB; the rest is free. Flash and serial monitor go over the board's own USB-C port (a COM port); unplug the link cable first (hand-wired module: disconnect its Mini-360 too). Do not open that port with DTR/RTS asserted (it resets the board or enters download mode).
 - XMC bootloader workaround: that flash trips the IDF bootloader's XMC startup check (boot loop), so the build patches `bootloader.bin` (`firmware/iris/tools/patch_xmc_bootloader.py`, dio flash mode) and fails loudly if the bootloader layout changes.
 - One 220 Ω series resistor on each data line, at the controller end.
 - The NeoPixel header and J24 both carry 5 V next to PA2 / PA3: meter the pins first with the board powered (the 5 V pin reads 5 V) and wire only PA2 / PA3, never the 5 V pin.
@@ -202,12 +202,21 @@ carries serial and **15 V** (power for the camera module), **not USB**: see the 
   Keep the ribbon, extension included, at 15 cm or shorter.
 - Focus ULN2003 IN1-IN4 (camera module): GPIO1, GPIO14, GPIO21, GPIO47.
 - Power: Motus no longer powers the module. A **Mini-360 buck converter** (MP2307 type, about 17 x 11 x 4 mm,
-  input up to about 23 V, set to **5.1 V**) sits inside the camera module (`hardware/camera-cap/`). It is
+  input up to about 23 V, set to **5.1 V**) sits inside the camera module. It is
   fed with the system's 15 V (USB-PD trigger output, after the 3 A fuse) over the cable's VBUS and makes 5.1 V
   for the ESP32-S3 CAM (about 0.5 A) and the ULN2003 + 28BYJ-48 (about 0.24 A): about 0.75 A at 5 V, about 0.3 A at
   15 V in the cable (3.8 W, about 88 % efficient, about 0.5 W heat in the box, behind the wall vents).
 - Camera end: cable VBUS -> Mini-360 IN+; Mini-360 OUT+ (5.1 V) -> ESP32 5V pin and ULN2003 +; grounds
   join at the Mini-360 (IN- and OUT- are one node).
+- **Camera module PCB (v0.1, not built yet)**, [hardware/01_electronics/iris-board/README.md](../hardware/01_electronics/iris-board/README.md): one 58 x 58 mm
+  board in place of the ESP32 board, the Mini-360, and the ULN2003 board. Same GPIOs as above, plus a status LED on
+  GPIO48. It is meant to take link power and PC USB together (two diodes); until that is measured, never plug in both.
+  Its JP1 only switches the RX/TX lights: pulling it cuts no power.
+- **A PC on the ESP32's own USB:**
+  - Without the mount (flashing, console): unplug the link cable. A hand-wired module also has its Mini-360 disconnected.
+  - With the link cable connected (the wiki's Advanced Usage console): hand-wired modules only, with the Mini-360
+    disconnected. Do that before the USB goes in, and undo it only after the USB is out.
+  - **Never let link power and PC USB feed the ESP32 together.**
 - Filter at the output: **100 uF electrolytic (16 V or more, 8 x 12 mm) plus 10 uF ceramic** across OUT+ / OUT-,
   soldered at the Mini-360's output pads; the electrolytic is polarised: + to OUT+ (5.1 V), the striped (−) lead to OUT−.
   C3 = the 100 uF 16 V electrolytic (alternatives: 47-470 uF at 10 V or more, or a 100-220 uF polymer at 10 V or more);
@@ -300,7 +309,7 @@ filament-runout input is unused).
 
 ## Motus power board v0.1 (designed, not built)
 
-[hardware/motus-power-board/](../hardware/motus-power-board/README.md) puts the PD input, the hold-up stage below,
+[hardware/01_electronics/motus-power-board/](../hardware/01_electronics/motus-power-board/README.md) puts the PD input, the hold-up stage below,
 the supply-sense divider and the Iris link socket on one PCB in the OAE board's seat. With it, the Robin E3 is wired
 straight, with no parts in the leads:
 

@@ -41,7 +41,7 @@ stop offset 1.5, housing OD 33).
 - Total mass low (target < 80 g with magnets); magnet pull must hold it upside down (4 x N52 6x3 mm
   is ~ 1 kgf+; 3 is plenty) — note in README.
 
-## C. Focus motor mount (separate model, `hardware/focus-mount/`)
+## C. Focus motor mount (separate model, `hardware/02_enclosures/focus-mount/`)
 
 - 28BYJ-48 (stock unipolar, 5 V) on a bracket that clamps the focuser body, driving the focus knob
   through a GT2 6 mm belt: printed GT2 pulley ring that clamps onto the focus knob (parameter knob
@@ -71,7 +71,7 @@ stop offset 1.5, housing OD 33).
   "module_lid" | "assembly"`, `eyepiece = 25 | 12.5 | 8`, `section`), README updated (measuring,
   printing, balls/magnets to buy, polarity: all ring magnets one pole up, all module magnets the
   opposite, centring a ring once with the live view).
-- `hardware/focus-mount/focus_mount.scad` + README.
+- `hardware/02_enclosures/focus-mount/focus_mount.scad` + README.
 - Previews: hardware/camera-cap/preview.png (assembly, module on the 12.5 mm ring), section.png,
-  exploded.png; hardware/focus-mount/preview.png.
+  exploded.png; hardware/02_enclosures/focus-mount/preview.png.
 - STLs not committed.

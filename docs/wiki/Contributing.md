@@ -38,7 +38,7 @@ Details: [docs/releasing.md](https://github.com/birkanozer/openastrocam/blob/dev
 | `firmware/motus/` | OAT firmware fork, STM32 port (PlatformIO, Arduino/STM32duino) |
 | `firmware/iris/` | Iris (ESP32-S3 CAM): WiFi, phone page server, camera, solver, guider (PlatformIO, Arduino) |
 | `app/` | Phone web page (one file per language in `app/lang/`), built into the Iris firmware |
-| `hardware/` | Printed parts: camera module with eyepiece rings, camera arm, focus motor mount |
+| `hardware/` | Order files, circuit boards, printed parts (boxes, eyepiece rings, focus motor mount) |
 | `docs/` | Architecture, wiring (the single source for pins), LX200 extensions, configuration, boards, installer |
 | `docs/wiki/` | This wiki's pages and images |
 | `tools/` | `gate.sh`, `installer.py`, `sign_release.py`, `lcd_render/`, `wiki_shots/`, `wiki_fields.py`, bench pages |

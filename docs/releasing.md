@@ -134,7 +134,7 @@ board gets its line when it moves to "Under testing" (`docs/boards.md`).
 While developing, the USB and ST-Link paths always work, whatever the loader and the update rules say:
 
 - **Iris over its own USB port**: `cd firmware/iris && ../../.venv/Scripts/pio.exe run -e esp32s3cam -t upload`
-  (unplug the link cable first: it carries 15 V). This is the only way for a custom (unsigned) Iris build: a custom
+  (unplug the link cable first: it carries 15 V; a hand-wired module also has its Mini-360 disconnected). This is the only way for a custom (unsigned) Iris build: a custom
   Iris refuses every WiFi update, and an official one refuses unsigned images.
 - **Motus over the ST-Link**: `pio run -e robin_e3 -t upload` (the app at `0x08004000`) or the installer; the board on
   its 12/24 V supply. Custom builds go only this way: the OAC loader commits only release-signed images.

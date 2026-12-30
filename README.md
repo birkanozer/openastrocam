@@ -138,7 +138,8 @@ A motorised mount with a 12 to 24 V supply and a 15 V link cable. Before powerin
   back-powers it at about 2 V.
   Flashing overwrites the board's factory image (about 31 KB at `0x08000000`, probably the MKS bootloader: SD-card
   updates stop working); read the factory flash out first if you want to go back to it.
-- **Unplug the link cable before connecting the ESP32's own USB-C port** to a computer to flash it.
+- **Unplug the link cable before connecting the ESP32's own USB-C port** to a computer to flash it. A hand-wired camera
+  module also needs its Mini-360 disconnected.
 - **Set the camera module's Mini-360 to 5.1 V before connecting the ESP32** (its factory output can destroy it) and
   feed it only 15 V (its input limit is about 23 V).
 - **Change the default WiFi password** (`OAC-Iris` / `oac12345`): anyone on the WiFi can drive the mount.

@@ -28,7 +28,7 @@ together from the same release. The first-night order under the sky is in [first
   - [ ] The boot log names the active store: `[EEPROM]: STM32: Using AT24C32 (I2C)` or `flash emulation`.
   - [ ] The boot log has `[STEPPERS]: UART connection to RA driver successful.` and the same for DEC (Mount.cpp:451).
         `:XGMS#` is no evidence (compile-time strings). The motor holds noticeably softer than at VREF current.
-- Iris USB console (wiki Advanced Usage; disconnect the camera module's Mini-360 first): `status`, `update check`, `log`.
+- Iris USB console (wiki Advanced Usage: a hand-wired module needs its Mini-360 disconnected first): `status`, `update check`, `log`.
   - [ ] Opening the port with `tools/oac_console.py` does not reset the ESP32 (a terminal that toggles DTR/RTS may).
 - Iris self-test build: prints `ST HEALTH`, `ST PASS ...` and `ST NOTE` lines (used below).
 
@@ -424,7 +424,7 @@ The bench showed ping bursts of 0.5-2 s stalls and a few percent loss, ~20 s lon
 home router (design of round v0.20, section 1). Ruled out already: the camera (`cam off`), loop starvation, Iris's
 own WiFi logic, power save, the router for other devices. These four tests say which side of the radio path it is.
 Run them in order; each takes 5 min. Iris console: `.venv/Scripts/python.exe tools/oac_console.py` over Iris's USB
-COM port (the camera module's Mini-360 disconnected, see the wiki's Advanced Usage). `<iris-ip>` is Iris's address
+COM port (a hand-wired module with its Mini-360 disconnected, see the wiki's Advanced Usage). `<iris-ip>` is Iris's address
 as `status` prints it (`net     station ...`); keep the mount idle and no phone page open during a run.
 
 PowerShell on the PC, one run (`<iris-ip>` and the file name change per test; Windows ping sends one echo a second):
@@ -547,9 +547,9 @@ Both good update paths must pass before the rig goes out.
   - [ ] Black level and a hot/defect pixel map from cap-on darks; bias and dark library per gain/exposure (cap on, user
         present); flat field (evenly lit target); gain check (lower gain + longer exposure for noise).
   - [ ] Finish with a test stack, sent full size.
-- [ ] Module fit: print the 12.5 mm ring and the module base (PETG), glue the balls and magnets (polarity rule in
-      `hardware/camera-cap/README.md`); the module sits on the ring without rocking, the three magnets hold it upside
-      down, the ESP32 / ULN / USB-C boards and the motor plug fit their seats. Measure the real eye relief per eyepiece
+- [ ] Module fit: print the 12.5 mm ring and the box (PETG), glue the balls and magnets (polarity rule in
+      `hardware/02_enclosures/iris-box/README.md`); the module sits on the ring without rocking, the six magnets hold it upside
+      down, the board, both USB plugs, the card and the motor plug fit. Measure the real eye relief per eyepiece
       and edit the table.
 - [ ] Live view on phones.
 - Focus (Iris-driven 28BYJ-48):

@@ -34,7 +34,7 @@ what you need to build one.
 | Sensor capacitor | 1 | 100 nF X7R 50 V ceramic | GPIO2 to GND, at the pin. |
 | Thermal paste | a dab | Non-conductive | Under the NTC bead. Thermal epoxy only after the reading is validated. |
 | Heat-shrink and Kapton tape | a few cm, a strip | Any | Heat-shrink on both NTC leads; Kapton over the hole holds and insulates the bead. |
-| Printed parts | 1 set | Camera module with kinematic eyepiece rings, camera arm, focus motor mount | `hardware/camera-cap/`, `hardware/camera-arm/`, `hardware/focus-mount/` in the repository. |
+| Printed parts | 1 set | Camera box with kinematic eyepiece rings, focus motor mount | `hardware/02_enclosures/iris-box/`, `hardware/02_enclosures/focus-mount/` in the repository. |
 | Phone | 1 | Any phone with Safari, Chrome or Firefox | No app to install. |
 
 "1 + 1" means one of each of the two parts named; "1 + 2" one cable and two breakouts.
@@ -140,6 +140,8 @@ cable (a charge-only one has no D+/D-). Meter the NeoPixel header and J24 first:
 
 [![Camera module power: cable VBUS to the Mini-360, its 5.1 V output with two capacitors to the ESP32 and the ULN2003](images/wiring-camera-power.png)](images/wiring-camera-power.svg)
 
+*The picture shows a hand-wired module.*
+
 - A Mini-360 buck converter inside the module makes 5.1 V for the ESP32 (about 0.5 A) and the focus motor (about
   0.24 A) from the cable's 15 V: about 0.3 A in the cable.
 - **Set 5.1 V before connecting anything.** The factory output can be anywhere up to the input voltage and would
@@ -153,6 +155,15 @@ cable (a charge-only one has no D+/D-). Meter the NeoPixel header and J24 first:
 - One ground path: the module's ground reaches Motus only through the cable. Do not tie it to the telescope or the
   mount.
 - Use 22 AWG for the 15 V tap and keep it short, after the 3 A fuse.
+
+## Camera module PCB (v0.1, not built yet)
+
+One 58 x 58 mm board in place of the ESP32 board, the Mini-360, the ULN2003 board and the wiring between them. Parts, soldering order and
+meter checks: [build guide](https://github.com/birkanozer/openastrocam/blob/dev/hardware/01_electronics/iris-board/README.md).
+
+- Its MOTUS socket carries 12-20 V, **not USB**.
+- Never plug the link cable and a PC's USB in together: its two diodes are meant to allow it, but that is not measured yet.
+- Its **JP1** jumper only switches the RX/TX lights.
 
 ## Power hold-up (optional)
 
@@ -194,7 +205,7 @@ and the link-cable tap). The fuse stays after C1 so a short downstream still blo
 
 A custom PCB that takes the place of the OAE board 1.0 in the mount and carries the PD input, the hold-up capacitors,
 the supply-sense divider and the link socket. Files and details:
-[hardware/motus-power-board](https://github.com/birkanozer/openastrocam/tree/dev/hardware/motus-power-board).
+[hardware/01_electronics/motus-power-board](https://github.com/birkanozer/openastrocam/tree/dev/hardware/01_electronics/motus-power-board).
 
 ![Motus power board: both USB-C sockets on the left edge, four lying capacitors in front, the Robin's connectors on the right edge](images/motus-power-board-iso.png)
 
@@ -226,13 +237,13 @@ These warnings are printed on the board next to J5.
 ### Motus box: for the board and the Robin E3 (v0.1, prototype)
 
 Printed parts for the mount: one lid over the power board and over a tray beside it, on the AZ motor side, that holds the
-Robin E3. Not printed or tried on a mount yet. Print files, screws and the order of assembly:
-[hardware/motus-box](https://github.com/birkanozer/openastrocam/tree/dev/hardware/motus-box). The pictures are drawings
+Robin E3. Not printed or tried on a mount yet. Print files and the source model:
+[hardware/02_enclosures/motus-box](https://github.com/birkanozer/openastrocam/tree/dev/hardware/02_enclosures/motus-box). The pictures are drawings
 from the model; the boards in them are plain blocks.
 
 ![The box on the mount: orange lid, yellow tray, white cover over the screen socket](images/motus-box-on-mount.png)
 
-The parts, from the top: cover, lid, Robin E3 (blue) and power board (green), tray.
+The parts, from the top: cover, lid, power board (green), Robin E3 (blue), tray.
 
 ![The box taken apart](images/motus-box-exploded.png)
 
@@ -243,6 +254,37 @@ Without the lid. The red cable is the Robin's supply, in the channel behind it.
 The other side of the mount: PD IN and IRIS LINK.
 
 ![The two USB-C openings in the lid](images/motus-box-usb-side.png)
+
+#### Assembly and screws
+
+| Where | Screw | Into |
+|---|---|---|
+| Robin E3 to the tray | 5 x M3 x 6 | the plastic posts |
+| Lid to the mount, front | 2 x M3 x 20, through the power board | the mount's M3 holes |
+| Lid to the mount, rear | 2 x M3 x 12 | the mount's M3 holes |
+| Lid to the tray | 4 x M3 x 8 | 4 M3 heat-set inserts in the tray |
+
+Screw heads at most 6 mm wide. Do not use longer screws: they reach the bottom of the mount's holes before they clamp the lid.
+The mount's four holes are made for M3 heat-set inserts; if yours are empty, put inserts of at most 5 mm in first.
+Everything is done with the power unplugged.
+
+1. Melt the four inserts into the tray's corners. Lay the Robin E3 in from the rear, push it forward so that its USB socket and card slot
+   meet their openings, and fix it with five M3 x 6. Solder tails under the board must be shorter than 2.5 mm: trim longer ones.
+
+   ![Step 1: four heat-set inserts in the tray (one is behind the board), five M3 x 6 through the Robin E3](images/motus-box-step-1.png)
+
+2. Lay the power board in the mount and set its voltage shunt. Connect the motors and the supply cable to the Robin, and the supply cable
+   and the link cable to the power board. The cables pass over the tray's half-height wall,
+   under the lid. The supply cable runs outside the tray: from J2, the Robin's screw terminal that faces the rear, out through the slot in
+   that wall, under the AZ motor and up between the mount and the tray. Do not use the PWR pair of J3 beside it: it opens against the tray's long wall. Keep the thin
+   TX/RX/GND wires twisted together and away from the motor cables.
+3. Put the lid on at a slant: Robin side about 4 mm higher and the lid 0.4 mm to the left, so that its two USB-C holes slip over the
+   sockets, then lower it. Screw it to the mount: M3 x 20 in front, M3 x 12 at the rear.
+4. Hold the tray against the lid from below and fix it with four M3 x 8 from above. Plug in the screen, then clip the cover in.
+
+   ![Steps 3 and 4: two M3 x 20 and two M3 x 12 into the mount, four M3 x 8 into the tray, the cover on top](images/motus-box-step-2.png)
+
+#### Screen case
 
 The screen stays loose on its own cable, in a hand-held case: hang it by the hole, or put it on the magnet dock strapped to a
 tripod leg. The case fits the stock Ender 3 LCD (ENH12864Z-1), not the V2's colour screen.
@@ -255,7 +297,9 @@ tripod leg. The case fits the stock Ender 3 LCD (ENH12864Z-1), not the V2's colo
   back-powers it at about 2 V.
   Flashing overwrites the board's factory image (about 31 KB at `0x08000000`, probably the MKS bootloader, so SD-card
   updates stop working); read the factory flash out first if you want to go back to it.
-- **Unplug the link cable before connecting the ESP32's own USB-C port** to a computer.
+- **Unplug the link cable before connecting the ESP32's own USB-C port** to a computer. A hand-wired module
+  also needs its Mini-360 disconnected. Never let link power and PC USB feed the ESP32 at the same time. The
+  one case with both cables in is the [USB console](Advanced-Usage) on a hand-wired module, its Mini-360 disconnected.
 - **Power Motus off before connecting or disconnecting** the link cable or the supply-sense plug.
 - **Change the default WiFi password** (`OAC-Iris` / `oac12345`): anyone on the WiFi can drive the mount.
 - **Keep a hand on STOP** during GoTos and any first test. Any STOP (phone, Stellarium, a click on the LCD) halts
@@ -269,8 +313,9 @@ tripod leg. The case fits the stock Ender 3 LCD (ENH12864Z-1), not the V2's colo
 
   [![Supply sense plug: R_top at the fuse tap, R_bot in the J8 plug](images/wiring-supply-sense.png)](images/wiring-supply-sense.svg)
 - **USB on the Robin E3** (mini-B, CH340, 19200 baud): LX200 for ASCOM, Stellarium desktop or debugging.
-- **USB console on Iris** with the link cable connected (a home PC that triggers updates): only with the
-  camera module's Mini-360 disconnected first. Read the warnings in [Advanced Usage](Advanced-Usage).
+- **USB console on Iris** with the link cable connected (a home PC that triggers updates): hand-wired modules only,
+  with the Mini-360 disconnected first. Read the warnings in
+  [Advanced Usage](Advanced-Usage).
 
 ## Camera temperature sensor (optional, not bench-tested)
 

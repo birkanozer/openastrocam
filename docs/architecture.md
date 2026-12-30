@@ -1272,7 +1272,7 @@ share (below):
 
 - **Camera module and focus (decision 2026-11-26; camera since `camera-live`, focus since `focus-esp32`).** The ESP32-S3 CAM, its OV5640, a ULN2003 board and the
   USB-C breakout sit in one magnetic module that snaps onto a kinematic ring left on each eyepiece
-  (`hardware/camera-cap/`). The focus 28BYJ-48 plugs into that ULN2003 and the ESP32 drives it (IN1..IN4 on
+  (now `hardware/02_enclosures/iris-box/` with the board of `hardware/01_electronics/iris-board/`). The focus 28BYJ-48 plugs into that ULN2003 and the ESP32 drives it (IN1..IN4 on
   GPIO 1, 14, 21, 47; [wiring.md](wiring.md)). Power: about 0.5 A ESP32 + 0.24 A motor = about 0.75 A at 5.1 V
   from the module's own Mini-360, fed with 15 V (about 0.3 A) over the USB-C cable's VBUS.
   - **Motor (`firmware/iris/src/hw/Focus`, `core/FocusStepper`).** Half steps from an `esp_timer` (never the loop), with

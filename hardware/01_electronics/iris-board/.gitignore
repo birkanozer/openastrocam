@@ -1,0 +1,4 @@
+__pycache__/
+route.log
+drc.json
+*.kicad_prl

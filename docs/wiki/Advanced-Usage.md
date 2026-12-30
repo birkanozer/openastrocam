@@ -3,11 +3,16 @@
 ## USB console with the link cable connected
 
 > [!CAUTION]
-> **Disconnect the camera module's Mini-360 buck BEFORE you plug the ESP32's USB into a PC.**
-> **Reconnect the Mini-360 only AFTER you have unplugged the USB.**
-> **Never have the link power (15 V through the Mini-360) and the PC's USB connected at the same time:** both would
-> feed the module's 5 V rail and can destroy the PC's USB port, the buck or the ESP32. There is no protection circuit
-> for this.
+> **Before you plug the ESP32's USB into a PC:**
+> - **Without the mount** (flashing, console): unplug the link cable. A hand-wired module also has its Mini-360 buck
+>   disconnected.
+> - **With the link cable connected** (this section): hand-wired modules only, and first disconnect the Mini-360.
+>   Reconnect it only after you have unplugged the USB.
+> - **Camera module PCB v0.1**: never both cables, so this section is not for it yet. Two diodes are meant to allow it,
+>   but nobody has measured that. Its JP1 jumper only switches the RX/TX lights; pulling it protects nothing.
+>
+> **Never let the link power (15 V through the Mini-360) and the PC's USB feed the ESP32 at the same time:** that can
+> destroy the PC's USB port, the buck or the ESP32. A hand-wired module has no protection circuit for this.
 
 OAC Iris (the camera module) has a line-based command console on the ESP32-S3's own USB port. It lets a PC at home keep only that one
 cable in, with OAC Motus (the mount controller) still linked to the ESP32 by the usual cable, and trigger updates of both boards from the PC:
@@ -30,26 +35,25 @@ The Motus <-> ESP32 link runs through your plain USB-C breakout PCB (it is not U
 ### USB console wiring
 
 > [!CAUTION]
-> **Step 1 is always: disconnect the Mini-360.** Unplug it (or cut its input or output connection) so nothing from the
-> 15 V link reaches the module's 5 V rail. Only then plug the USB in. When you are done: unplug the USB first, then
-> reconnect the Mini-360.
+> **Step 1 is always: cut the ESP32 off the Mini-360.** Disconnect the Mini-360 (unplug it, or cut
+> its input or output connection). Only then plug the USB in. When you are done: unplug the USB first, then reconnect
+> the Mini-360.
 
 1. Power Motus off.
-2. **Disconnect the Mini-360** in the camera module (its 15 V input or its 5 V output), so the module's 5 V rail is no
-   longer fed from the link.
-3. Leave the link's **TX, RX and GND** connected: the UART needs the common ground. Nothing else of the link carries
-   power to the module now.
+2. In the camera module, **disconnect the Mini-360**
+   (its 15 V input or its 5 V output). The ESP32 is no longer fed from the link.
+3. Leave the link's **TX, RX and GND** connected: the UART needs the common ground.
 4. Plug the ESP32's own USB-C port into the PC. The ESP32 now runs from the PC's USB 5 V.
 5. Power Motus on. Iris talks to it over the link as always.
 
-Going back to normal use: unplug the USB from the PC (or the ESP32), then reconnect the Mini-360, then use the rig as
-usual.
+Going back to normal use: unplug the USB from the PC (or the ESP32), power Motus off, reconnect the
+Mini-360, then use the rig as usual.
 
 Things to keep in mind in this mode:
 
-- **The focus motor** also runs from the PC's USB 5 V now. A 28BYJ-48 draws about 200-300 mA, plus the ESP32 and
-  camera: keep the focus idle, or check what the PC port can deliver (a USB 2.0 port is rated 500 mA).
-- **Never connect the link power and the PC USB at the same time** (see the warnings above).
+- **The focus motor:** it runs from the PC's USB 5 V too: a 28BYJ-48 draws about 200-300 mA, so keep the focus idle, or
+  check what the PC port can deliver (a USB 2.0 port is rated 500 mA).
+- **Never let the link power and the PC USB feed the ESP32 at the same time** (see the warnings above).
 - The console never touches the controller UART directly: it calls the same update code as the phone page.
 
 ### The console

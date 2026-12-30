@@ -10,8 +10,8 @@ Finds Iris by its USB IDs (Espressif's USB Serial/JTAG, VID 0x303A) unless --por
 DTR and RTS low (RTS first), so it never resets the board or drops it into download mode (firmware/iris/CLAUDE.md
 "Serial-read trap"). Needs pyserial (pip install pyserial; the project .venv has it with PlatformIO).
 
-Read the warning on the wiki page first: with the link cable connected the camera module must not be powered from the
-link and the PC at the same time.
+Read the warning on the wiki page first: with the link cable connected the ESP32 must not be fed by both: hand-wired
+modules only, Mini-360 disconnected.
 """
 import argparse
 import getpass

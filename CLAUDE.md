@@ -65,7 +65,8 @@ Feature work follows the global **`feature-workflow`** skill. Keys it reads:
   `docs/porting-a-board.md`: pins from the vendor's pinout plus a cross-check, never copied from Marlin/Klipper, never
   guessed; status in `docs/boards.md` and the README table. Shared code tests `OAC_STM32`, never a board id. User
   options: `docs/configuration.md` (one `#define` per line).
-- `hardware/`: every folder, PCB and printed part has its own version from v0.1, listed in `hardware/README.md`; the number
+- `hardware/`: `00_fabrication/` (order files, written only by the scripts, never by hand), `01_electronics/`,
+  `02_enclosures/`. Every product folder, PCB and printed part has its own version from v0.1, listed in `hardware/README.md`; the number
   is in the name of every file that is printed or ordered (`lid-v0.1.stl`) and on the PCB. Read its rules before a change.
 - Public repo, no personal details in tracked files: no WiFi names, LAN IPs, user or home-folder paths, e-mail, real
   names beyond the GitHub owner. Neutral names in plans, BACKLOG and bench scripts; local values in git-ignored files
@@ -132,6 +133,8 @@ Phone and network
 
 Hardware and releases
 - Camera ribbon, extension included, 15 cm at most. The camera driver task stays on core 1, away from WiFi.
-- With only Iris's USB in a PC, the module's Mini-360 must be disconnected first.
+- PC on Iris's USB: unplug the link cable; a hand-wired module also has its Mini-360 disconnected, and only then may its
+  link stay in for the USB console. The m43 PCB: never both cables until its bench check passes (its JP1 is only the RX/TX
+  lights). Never let link power and PC USB feed the ESP32 together.
 - Official images are built only by GitHub Actions and signed only locally. Custom builds get no WiFi updates. No
   eFuse anti-rollback (irreversible).

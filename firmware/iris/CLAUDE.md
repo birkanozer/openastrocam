@@ -33,7 +33,7 @@ Run from `firmware/iris/` with `../../.venv/bin/pio` (Windows: `../../.venv/Scri
   `PLATFORMIO_BUILD_FLAGS` change means a clean build; a `sdkconfig.defaults` change ~2 min, nothing to do ~35 s.
 - Versions are pinned (`platform_packages`, `idf-pip-constraints.txt`, committed `dependencies.lock`); a CI or release
   build that rewrites `dependencies.lock` fails.
-- Flash: `pio run -e esp32s3cam -t upload` over the board's own USB port. Unplug the link cable first: it carries 15 V.
+- Flash: `pio run -e esp32s3cam -t upload` over the board's own USB port. Unplug the link cable first: it carries 15 V (a hand-wired module also has its Mini-360 disconnected).
   A local build is unsigned, so USB is its only way in.
 - **Self-test**: `PLATFORMIO_BUILD_FLAGS=-DOAC_SELFTEST pio run -e esp32s3cam -t upload --upload-port <port>`, with no
   Motus connected and the access point up; prints `ST PASS|FAIL ...` to `ST DONE` (~6 min). Its card tests, started by
