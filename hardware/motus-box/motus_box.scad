@@ -1,4 +1,4 @@
-// OAC Motus box v0.1: lid and Robin E3 tray (draft 9). Frame: X = OAE model x (+ = AZ motor side), Y = towards the mount's front (-z),
+// OAC Motus box v0.1: lid and Robin E3 tray. Frame: X = OAE model x (+ = AZ motor side), Y = towards the mount's front (-z),
 // Z = height over the power board's top face. Two printed parts:
 //   lid:  one piece over the power board (replaces the OAE ESP and driver lids) and over the Robin beside the AZ motor
 //   tray: an open box, the Robin E3 stands in it component side up, long stepper side towards the mount; the lid screws onto it from above
@@ -14,11 +14,10 @@ pcb = 0;                           // Robin's top face, level with the power boa
 floor_ = -7.5; ft = 2.4;          // tray underside and thickness; 3.5 mm under the Robin for solder tails
 bx = [60, 134.5]; bz = [-18.8, 100.5];       // outside of the Robin bay (z in mount direction); 14 mm behind the Robin for a 2 x 0.75 mm2 supply cable to its J2
 bosses = [[70, bz[0] + 4], [bx[1] - 4, bz[0] + 4], [70, bz[1] - 4], [112, bz[1] - 4]];  // M3 heat-set inserts in the box walls, screws from above
-bh = 7;                            // boss height, only at the top of the wall
 rh = [[20.40, 3.0], [82.55, 3.0], [2.57, 38.0], [34.34, 40.6], [98.22, 67.5]]; // vendor size drawing, V1.1_003
 lean = 12; sy = -34.2;             // screen tilt and its centre along the mount
 xb = bx[1] + .3 + (top - floor_) * tan(lean);               // lower back edge of the screen case
-print = false;                     // true: each part lies as it should be printed; only the lid needs supports (1-4 mm, under its front slope)
+print = false;                     // true: each part lies as it should be printed; only the lid needs supports (under its front slope and front left corner)
 // LCD frame, used by the screen parts: x right, y up, z = 0 the PCB's back
 lh = [[-43.95, -24], [43.95, -24], [-43.95, 40.9], [43.95, 40.9]];   // LCD holes
 mg = [[-18, -18], [18, -18], [-18, 18], [18, 18]]; md = 6.15; mt = 3.3;   // magnets, the same pattern in the case and the dock
@@ -67,9 +66,9 @@ module tray() difference() {
     zb(bx[0], bx[1], bz[0], bz[0] + wall, floor_, under);
     zb(bx[0], bx[1], bz[1] - wall, bz[1], floor_, under);
     zb(bx[0], bx[0] + 1.2, bz[0], bz[1], floor_, pcb - 2);               // low sill, the motor cables come in over it
-    for (p = bosses) {                                                   // sloped below to print without support
+    for (p = bosses) {                                                   // 45 degrees below, from the wall's face: prints without support
       r = p[1] < 0; at(p[0], r ? bz[0] : bz[1]) mirror([0, r ? 1 : 0, 0]) translate([-4, 0, 0]) rotate([90, 0, 90]) linear_extrude(8)
-        polygon([[0, under], [8, under], [8, under - bh], [0, under - bh - 5]]);
+        polygon([[0, under], [8, under], [8, under - 6], [2, under - 12], [0, under - 12]]);
     }
     for (p = rh) at(xi + p[1], zr - p[0]) translate([0, 0, floor_]) cylinder(d = 6, h = pcb - 1.6 - floor_);
   }
@@ -78,7 +77,7 @@ module tray() difference() {
   for (i = [0 : 8]) zb(xi + 12, xi + 32, zr - 90 + i * 9, zr - 87 + i * 9, floor_ - 1, floor_ + 5);
   zb(102.2, 125.6, bz[0] - 1, bz[0] + wall + .1, pcb + 1, 40);           // screen plug, cable leaves sideways
   zb(xi + 1.65, xi + 17.05, bz[0] - 1, bz[0] + 3, pcb - .4, pcb + 2.6);   // TF card
-  zb(xi + 1.65, xi + 17.05, bz[0] + 1.1, bz[0] + 3, pcb - .4, pcb + 6);  // its slot stands 1.1 mm out of the board
+  zb(xi + 1.65, xi + 17.05, bz[0] + 1.1, bz[0] + 3, pcb - .4, pcb + 3);  // its slot stands 1.1 mm out of the board; stay below the screw post's slope (pcb + 3)
   zb(xi + 20.5, xi + 31.7, bz[0] - 1, bz[0] + 3, pcb - 1.8, pcb + 5.8);  // mini USB plug body
 }
 module screen_front() difference() {

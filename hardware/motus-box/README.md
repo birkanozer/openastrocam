@@ -9,7 +9,7 @@ AZ motor side, that holds the MKS Robin E3.
 
 | Part | Version | What | Supports |
 |---|---|---|---|
-| `lid` | v0.1 | one piece over the power board and the Robin (about 177 x 120 mm) | under the front slope only, 1-4 mm |
+| `lid` | v0.1 | one piece over the power board and the Robin (about 177 x 120 mm) | under the front slope (1-4 mm) and the front left corner (11 mm above the bed) |
 | `tray` | v0.1 | open box, the Robin lies in it component side up | none |
 | `cover` | v0.1 | clip-in cover over the Robin's screen socket, with a cable notch | none |
 | `screen_front`, `screen_back` | v0.1 | hand-held case for the stock Ender 3 LCD (ENH12864Z-1), not the V2's colour screen | none |
