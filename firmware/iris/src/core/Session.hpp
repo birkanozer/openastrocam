@@ -210,8 +210,8 @@ constexpr size_t kSessionCalibTextMax = 48;
 bool sessionCalibText(bool master, float k, bool fallback, float sigma, float die, char *out, size_t cap);
 // A stack's two processing HISTORY cards (design §6; the FITS header has room for them and the white balance card),
 // '\n'-separated, each at most kFitsHistoryMax characters:
-//   "20s_x4_b2ispB_notemp bias 67.1 k 0.91/0.98/1.05 list 412/frame" (the master, its bias, k min/median/max, list
-//   repairs per frame, median; a matching master not applied: "20s_x4_b2ispB_notemp not applied: drift 70 rows"; no
+//   "20s_x4_b2ispC_notemp bias 67.1 k 0.91/0.98/1.05 list 412/frame" (the master, its bias, k min/median/max, list
+//   repairs per frame, median; a matching master not applied: "20s_x4_b2ispC_notemp not applied: drift 70 rows"; no
 //   master: "no matching master dark: no bias, dark or list repair"; a dark run's master: no such line),
 //   "sigma-clip kappa 3, 1.23 % rejected; repairs hot 123 cold 45" (or "mean, N <= 4", "mean, no temporal sigma"; the
 //   stack rule's repairs; a master: no repairs).
@@ -335,17 +335,23 @@ bool sessionTimeAfter(const char *compact, uint32_t seconds, char *out, size_t c
 constexpr uint32_t kSessionMarginMB = 32;
 bool sessionFitsCard(int count, uint64_t frameBytes, uint64_t stackBytes, uint32_t freeMB);
 
-// The register-set key of every master's name and FITS (OACMODE): ISP RAW set B, binned 2x2 (task 4 introduces the mode).
-constexpr const char *kModeKey = "b2ispB";
+// The register-set key of every master's name and FITS (OACMODE): ISP RAW set B, binned 2x2, the driver's sensor window.
+// kModeKeyOld: the same with the 2560x1920 window (a sheared strip in rows 0-75, the rest one row up): its pixels do not
+// lie where today's do, so frames and masters of the two never meet. Only a re-stack or a dark run of that time uses it.
+constexpr const char *kModeKey    = "b2ispC";
+constexpr const char *kModeKeyOld = "b2ispB";
+// The mode a run's frames were taken in, from a frame's header (its OACMODE; the card is untrusted): kModeKeyOld for
+// exactly that key, else kModeKey.
+const char *sessionModeOf(const char *hdr, size_t n);
 // The temperature key (OACTEMP): without a camera temperature sensor reading, kTempKeyNone; with one t<C>, C = 5 x
 // round(T / 5), e.g. t-5, t0, t10 (core/CamTemp tempKey). The ESP32 die temperature is never the key (it goes to OACDIE,
 // information only).
 constexpr const char *kTempKeyNone = "notemp";
 
-// Master darks: /OAC/DARKS/<darkName>, e.g. "5s_x1_b2ispB_notemp.fits" or "5s_x1_b2ispB_t-5.fits" (the exposure as the
+// Master darks: /OAC/DARKS/<darkName>, e.g. "5s_x1_b2ispC_notemp.fits" or "5s_x1_b2ispC_t-5.fits" (the exposure as the
 // frames really had it, through sessionExpText, so a light and a dark of the same request always meet). False when it
 // does not fit `cap`.
-bool darkName(double exposure, int gain, const char *tempKey, char *out, size_t cap);
+bool darkName(double exposure, int gain, const char *tempKey, char *out, size_t cap, const char *mode = kModeKey);
 
 // The master dark a light of `wantKey` uses: its own step's, else the nearest t-step on the card within 10 C (wantKey
 // +-5, then +-10; a tie takes the colder, less dark signal to over-subtract), else the kTempKeyNone one, else
@@ -357,7 +363,8 @@ struct MasterPick
     int gapC;
     bool found;
 };
-MasterPick pickMaster(double exposure, int gain, const char *wantKey, bool (*have)(void *ctx, const char *name), void *ctx);
+MasterPick pickMaster(double exposure, int gain, const char *wantKey, bool (*have)(void *ctx, const char *name), void *ctx,
+                      const char *mode = kModeKey);
 // session.txt's camera temperature lines at the stack's end (key=value): nothing (out "") when the run has no reading
 // and `key` is kTempKeyNone (the sensor Off: the text as before); else "ccd_temp=<min>/<median>/<max>\n" (C, one
 // decimal; "none" without a reading on any frame), "temp_key=<key>\n" (a light: its step at the start; a dark run: its
@@ -368,9 +375,10 @@ constexpr size_t kSessionTempTextMax = 80;
 bool sessionTempText(const TempStats &st, const char *key, int gapC, char *out, size_t cap);
 
 // The key of a dark run's master from its session text's tail (`n` bytes, the file's end): the last whole line
-// "master=[kept:]OAC/DARKS/<name>" (after a newline) whose name is darkName(exposure, gain, key), key kTempKeyNone or
+// "master=[kept:]OAC/DARKS/<name>" (after a newline) whose name is darkName(exposure, gain, key, mode), key kTempKeyNone or
 // "t<C>". False for none, another name or junk (the card is untrusted: the caller then takes the notemp name).
-bool sessionMasterKey(const char *tail, size_t n, double exposure, int gain, char *key, size_t cap);
+bool sessionMasterKey(const char *tail, size_t n, double exposure, int gain, char *key, size_t cap,
+                      const char *mode = kModeKey);
 
 // Whether a stack must not start because one of its run's parts is the only copy (a failed swap removed the file and
 // kept <file>.part; the mount check puts it back): the stack would write over it ("wb") or remove it. From stat():
@@ -391,7 +399,8 @@ inline bool exposureWasCut(int vts, double exposure)
 }
 
 // Whether a master dark's header fits a light stack: BITPIX -32, NAXIS1/2 = w/h, IMAGETYP DARK, the same GAIN and
-// EXPTIME within 0.5 % (at least 1 ms), OACMODE == kModeKey, OACTEMP == tempKey, and darkCurrent.
-bool darkMatches(const char *hdr, size_t n, double exposure, int gain, int w, int h, const char *tempKey);
+// EXPTIME within 0.5 % (at least 1 ms), OACMODE == mode, OACTEMP == tempKey, and darkCurrent.
+bool darkMatches(const char *hdr, size_t n, double exposure, int gain, int w, int h, const char *tempKey,
+                 const char *mode = kModeKey);
 
 }  // namespace iris

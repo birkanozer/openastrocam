@@ -42,7 +42,7 @@ bool darkPairsParse(const char *text, DarkPlan &plan, bool dropOver = false);
 // The same list in its canonical form, "10x1,0.5x4,20x8" (<= kDarkPairsTextMax with the NUL).
 bool darkPairsText(const DarkPlan &plan, char *out, size_t cap);
 
-// The master dark's file name for a requested exposure and gain, "10s_x4_b2ispB_notemp.fits" (/OAC/DARKS): the exposure as the frames really
+// The master dark's file name for a requested exposure and gain, "10s_x4_b2ispC_notemp.fits" (/OAC/DARKS): the exposure as the frames really
 // have it (whole sensor lines), which is what the stack of a dark session and a light stack both use; `key` the
 // temperature step (core/Session darkName).
 bool darkNameFor(double exp, int gain, char *out, size_t cap, const char *key = kTempKeyNone);

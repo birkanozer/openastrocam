@@ -423,6 +423,7 @@ struct MasterJob
     double exposure;  // real (core/Session sessionTiming)
     int gain;
     const char *key;  // its temperature step (OACTEMP)
+    const char *mode;  // its register set (OACMODE)
     bool ok;
 };
 char (&masterHdr)[kFitsBlock] = mem::psramArray<char, kFitsBlock>();  // the SD task only (off its stack)
@@ -439,7 +440,29 @@ bool masterJob(void *p)
     close(fd);
     j->ok = n == static_cast<ssize_t>(sizeof(hdr)) &&
             size >= static_cast<off_t>(kFitsBlock + static_cast<size_t>(kCalibW) * kCalibH * 4) &&
-            darkMatches(hdr, sizeof(hdr), j->exposure, j->gain, kCalibW, kCalibH, j->key);
+            darkMatches(hdr, sizeof(hdr), j->exposure, j->gain, kCalibW, kCalibH, j->key, j->mode);
+    return true;
+}
+// The mode a dark run's frames were taken in (frame 1's OACMODE): a master of the other mode cannot stand in for them.
+// mode stays nullptr when frame 1 cannot be read or names no known mode: no master surely stands for the run then.
+struct ModeJob
+{
+    const char *path;
+    const char *mode;
+};
+bool modeJob(void *p)
+{
+    auto *j      = static_cast<ModeJob *>(p);
+    const int fd = open(j->path, O_RDONLY);
+    if (fd < 0)
+        return true;
+    const ssize_t n = read(fd, masterHdr, sizeof(masterHdr));
+    close(fd);
+    char v[72];
+    if (n == static_cast<ssize_t>(sizeof(masterHdr)) && fitsCard(masterHdr, sizeof(masterHdr), "OACMODE", v, sizeof(v)))
+        for (const char *mode : {kModeKey, kModeKeyOld})
+            if (std::strcmp(v, mode) == 0)
+                j->mode = mode;
     return true;
 }
 // A dark run's master step from its session text: the stack's end block is the text's last, so its tail holds the
@@ -450,6 +473,7 @@ struct KeyJob
     const char *path;
     double exposure;
     int gain;
+    const char *mode;
     char key[12];
 };
 bool keyJob(void *p)
@@ -464,10 +488,11 @@ bool keyJob(void *p)
     const ssize_t n  = size > 0 && lseek(fd, from, SEEK_SET) == from ? read(fd, tail, sizeof(tail)) : 0;
     close(fd);
     if (n > 0)
-        sessionMasterKey(tail, static_cast<size_t>(n), j->exposure, j->gain, j->key, sizeof(j->key));
+        sessionMasterKey(tail, static_cast<size_t>(n), j->exposure, j->gain, j->key, sizeof(j->key), j->mode);
     return true;
 }
-// The master of dark run folder `run` (card-relative; its name's exposure and gain, its text's step) in OAC/DARKS.
+// The master of dark run folder `run` (card-relative; its name's exposure and gain, its frames' mode, its text's step) in
+// OAC/DARKS.
 bool masterOf(const char *run)
 {
     const char *slash = std::strrchr(run, '/');
@@ -477,15 +502,21 @@ bool masterOf(const char *run)
         return false;
     const double e = sessionTiming(l.expS).exposure;
     char name[nights::kLeafMax + 16], full[kPathMax + 80];
-    KeyJob kj{full, e, l.gain, ""};
+    ModeJob mj{full, nullptr};
+    if (nights::runFile(nights::RunFile::Frame, leaf, 1, name, sizeof(name)) &&
+        std::snprintf(full, sizeof(full), "/sd/%s/%s", run, name) < static_cast<int>(sizeof(full)))
+        sd::job(modeJob, &mj);
+    if (!mj.mode)
+        return false;
+    KeyJob kj{full, e, l.gain, mj.mode, ""};
     std::snprintf(kj.key, sizeof(kj.key), "%s", kTempKeyNone);
     if (nights::runFile(nights::RunFile::Text, leaf, 0, name, sizeof(name)) &&
         std::snprintf(full, sizeof(full), "/sd/%s/%s", run, name) < static_cast<int>(sizeof(full)))
         sd::job(keyJob, &kj);
-    if (!darkNameFor(l.expS, l.gain, name, sizeof(name), kj.key))
+    if (!(l.expS > 0) || !darkName(e, l.gain, kj.key, name, sizeof(name), mj.mode))
         return false;
     std::snprintf(full, sizeof(full), "/sd/OAC/DARKS/%s", name);
-    MasterJob j{full, e, l.gain, kj.key, false};
+    MasterJob j{full, e, l.gain, kj.key, mj.mode, false};
     return sd::job(masterJob, &j) && j.ok;
 }
 

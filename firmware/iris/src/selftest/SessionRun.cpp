@@ -263,7 +263,7 @@ void listCard()
 }
 
 // The master a 0.5 s x1 lit-room dark run writes: the step of the camera sensor now (hw/CamTemp; the sensor Off:
-// 0.5s_x1_b2ispB_notemp.fits). shortcut: the run keys its master by its frames' median, which can land one step off
+// 0.5s_x1_b2ispC_notemp.fits). shortcut: the run keys its master by its frames' median, which can land one step off
 // at a step boundary; read the run's master= line if a bench ever needs it exact.
 [[maybe_unused]] bool benchMaster(char *name, size_t cap)
 {
@@ -343,7 +343,7 @@ void fileCheck()
 #ifdef OAC_SESSIONTEST_CLEANUP
 // Removes the bench's own data only: run folders whose name starts with "NIGHTTEST_" (light runs; or has "_NIGHTTEST_",
 // an old name) or "target=NIGHTTEST" in their session text (dark runs are named DARK) in every night and in
-// OAC/DARKS/RUNS, with their files, and the lit-room master dark of 0.5 s x1 (/OAC/DARKS/<darkName>, e.g. 0.5s_x1_b2ispB_notemp.fits) with its .txt.
+// OAC/DARKS/RUNS, with their files, and the lit-room master dark of 0.5 s x1 (/OAC/DARKS/<darkName>, e.g. 0.5s_x1_b2ispC_notemp.fits) with its .txt.
 // Never anything else.
 bool benchDarkRun(const char *dir)
 {

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.25.0-beta.3] - 2026-12-31
+
+**The camera change in this beta is not tried on a real board yet.** After the update take one short session of something lit and
+colourful and look at it: no strip at the top, right colours. If the colours are wrong, stay on (or go back to) v0.25.0-beta.2.
+Motus is the same as in beta.2.
+
 ### Added
 - **Motus power board v0.1 (designed, not built):** one PCB in the OAE board's seat for the USB-C PD input (asks
   for 12, 15 or 20 V by jumper, slow start), the 4000 µF hold-up (no main fuse), the supply-sense divider and the Iris link socket; every Robin
@@ -14,6 +20,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `hardware/motus-power-board/`.
 - **Box for the Robin E3 beside it (prototype, not printed yet):** lid, tray, a clip-in cover for the screen socket, a
   hand-held screen case and its magnet dock, as OpenSCAD and STL in `hardware/motus-box/`.
+
+### Changed
+- **Dark masters must be taken again:** the pixels of new frames lie in a slightly different place, so new sessions do not use
+  the masters made before this version (`b2ispB` in the name; new ones have `b2ispC`). An old session still re-stacks with its
+  old master.
+
+### Fixed
+- **The slanted strip at the top of every session frame, with wrong colours in it.** The camera's sensor window left no room for
+  the image processor's offset, so the top lines came in too short.
 
 ## [v0.25.0-beta.2] - 2026-12-23
 

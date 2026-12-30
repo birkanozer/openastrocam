@@ -487,7 +487,7 @@ TEST(FitsTest, BayerFixBinnedOnly)
     };
     // A binned frame by its OACMODE: the 4 characters of the value change, nothing else (comment kept).
     FitsHeader b = frame();
-    b.width = 1280, b.height = 948, b.mode = iris::kModeKey, b.binning = 2;
+    b.width = 1280, b.height = 948, b.mode = iris::kModeKeyOld, b.binning = 2;
     const std::string before = header(b);
     const auto [at, after]   = fix(before);
     ASSERT_GE(at, 0);

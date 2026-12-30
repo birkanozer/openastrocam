@@ -7,7 +7,7 @@
 //   /OAC/NIGHTS/<night>/STACKED/<base>.jpg  the stacked JPEGs only
 //   /OAC/NIGHTS/<night>/RAWS/<base>/       <base>_001.fits.., <base>.fits (stack), <base>.txt: the folder is named as
 //                                           its JPEG (stackJpg)
-//   /OAC/DARKS/<exp>s_x<gain>_b2ispB_<notemp|t<C>>.fits (+ .txt)                    master darks (core/Session darkName)
+//   /OAC/DARKS/<exp>s_x<gain>_b2ispC_<notemp|t<C>>.fits (+ .txt)                    master darks (core/Session darkName)
 //   /OAC/DARKS/RUNS/<base>/                 a dark run beside its master: <base>_001.fits.., <base>.fits, <base>.jpg (its
 //                                           stack preview), <base>.txt (v0.22; older Iris versions wrote them into
 //                                           /OAC/NIGHTS/<night>/DARKRUNS/<base>/, still read, never moved)

@@ -607,8 +607,8 @@ def images(q):
     if q.get("group") == "bench":
         return {"group": "bench", "total": len(BENCH), "offset": off, "items": BENCH[off:off + (lim or 5)]}
     if q.get("group") == "darks":
-        ds = [{"name": "%ds_x%d_b2ispB_notemp.fits" % (e, g), "size": 4853760, "time": 1796165112} for e, g in ((10, 2), (10, 4), (20, 2))]
-        ds += [{"name": "30s_x4_b2ispB_t%s.fits" % k, "size": 4853760, "time": 1796165112} for k in ("5", "-5")]  # temperature-step masters
+        ds = [{"name": "%ds_x%d_b2ispC_notemp.fits" % (e, g), "size": 4853760, "time": 1796165112} for e, g in ((10, 2), (10, 4), (20, 2))]
+        ds += [{"name": "30s_x4_b2ispC_t%s.fits" % k, "size": 4853760, "time": 1796165112} for k in ("5", "-5")]  # temperature-step masters
         ds.append({"name": "10s_x1.fits", "size": 19622400, "time": 1790000000})  # an old full-resolution master: labelled "old"
         return {"group": "darks", "total": len(ds), "offset": off, "items": ds[off:off + (lim or 6)]}
     if "night" in q:

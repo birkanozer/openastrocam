@@ -7,7 +7,7 @@
 
 // "Create dark frames": a dark session (cap on, plan.frames frames) for every exposure/gain pair of a list whose master
 // dark is not on the card yet, back to back, on Iris (the phone may lock meanwhile). One master dark per pair
-// and camera temperature step (OAC/DARKS/<exp>s_x<gain>_b2ispB_<notemp|t<C>>.fits, core/Session darkName; the step read at
+// and camera temperature step (OAC/DARKS/<exp>s_x<gain>_b2ispC_<notemp|t<C>>.fits, core/Session darkName; the step read at
 // the batch's start, hw/CamTemp); a pair that has that step's master is skipped (delete the file under Files to make it
 // again). The run (PSRAM stack: it never writes flash), a check and the NVS save (4 KB internal stack, only while
 // they exist) are on-demand tasks; 503 lowmem when one cannot be created. The list and the frames per pair are in NVS ("darkpairs2", "darkfrm2"; the first-round keys are left in NVS unread), default core/Darks

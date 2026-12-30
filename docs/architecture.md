@@ -553,7 +553,7 @@ share (below):
     ```
     /OAC/NIGHTS/<YYYY-MM-DD|NODATE>/STACKED/<base>.jpg                     the stacked JPEGs (nights stackJpg)
     /OAC/NIGHTS/<night>/RAWS/<base>/       <base>_001.fits ..., <base>.fits, <base>.txt (named as its JPEG)
-    /OAC/DARKS/<exp>s_x<gain>_b2ispB_<notemp|t<C>>.fits + .txt               master darks, shared by every night (mode and temperature keys)
+    /OAC/DARKS/<exp>s_x<gain>_b2ispC_<notemp|t<C>>.fits + .txt               master darks, shared by every night (mode and temperature keys)
     /OAC/DARKS/RUNS/<base>/                 a dark run: the same with <base>.jpg in it (preview; a stack FITS only when the master was kept, else it is in DARKS)
     /OAC/NIGHTS/<night>/DARKRUNS/<base>/   an older Iris's dark run (read, listed, deleted, re-stacked; never written or moved)
     <base> = <target>_<exp>s_x<gain>_n<count>_<yyyymmddhhmmss>   (core/Session sessionId; NT, auto<exp>s, DARK; S<nnnn> with no clock)
@@ -659,7 +659,8 @@ share (below):
   - RAW: the driver has no `PIXFORMAT_RAW` on the S3, so the camera task re-inits it in GRAYSCALE (one byte per pixel).
     Sessions, single shots and dark runs use the binned set: `FRAMESIZE_HD` with the vendored driver's size override
     (1280x948), two 1.2 MB frame buffers, sensor 2x2 hardware binning and the ISP's RAW mode with defect-pixel cleanup
-    only (set B, `OACMODE` `b2ispB`; Bayer GRBG, measured with the sensor's colour bar pattern on bin2 + set B; the
+    only (set B, `OACMODE` `b2ispC`; the driver's sensor window (0,0)-(2623,1951) with the ISP offset 16 x 7, whose odd row makes
+    the sensor's BGGR read GRBG; up to v0.25.0-beta.2 `b2ispB`, a 2560x1920 window with a sheared strip at the top; the
     full-resolution SNR RAW reads BGGR); each frame is copied
     out of the driver's buffer before it is saved. The guide loop, Frame loop and plate solve keep the full-resolution
     setup: GRAYSCALE at 2560x1920 with one 4.9 MB frame buffer and SNR RAW (`0x501F=4`: no ISP lens correction, colour
@@ -804,12 +805,12 @@ share (below):
     (503 `lowmem` when the stack buffers do not fit: `kMemStackPsram`, the peak over every N, ~5.8 MB at N = 20, and
     the largest strip buffer as one block; a session is checked for its own N, `memStackPsram(N)`).
   - Master darks: a session with `"dark":true` (cap on, a dark run in `OAC/DARKS/RUNS`) writes IMAGETYP DARK frames and stacks
-    them without alignment into `/OAC/DARKS/<exp>s_x<gain>_b2ispB_<key>.fits` (`notemp`, or `t<C>` from the frames' median
+    them without alignment into `/OAC/DARKS/<exp>s_x<gain>_b2ispC_<key>.fits` (`notemp`, or `t<C>` from the frames' median
     sensor reading in 5 C steps) with a `.txt` (exposure, gain, frames, run, start, bias)
     (`core/Session` `darkName`: the exposure as set in whole lines, so lights and darks of the same request meet; a run with at least as many frames
     replaces it, via a `.part` swap, a failed one leaves none) instead of the run's `stack.fits`; the colour JPEG stays in the run
     folder. A light stack takes the master `pickMaster` picks (its own step, the nearest within 10 C, `notemp`, none)
-    (`darkMatches`: float, 1280x948, IMAGETYP DARK, same gain, exposure within 0.5 %, same `OACMODE` and `OACTEMP`) and calibrates
+    (`darkMatches`: float, 1280x948, IMAGETYP DARK, same gain, exposure within 0.5 %, same `OACMODE` and `OACTEMP`; a re-stack works in the mode of its frame 1, so an old `b2ispB` run takes and makes only `b2ispB` masters) and calibrates
     each frame with it at the frame's own sensor pixels before the shift (above), reading per strip the master rows the
     frames' shifts need (ADU x 256 in PSRAM, R + 64 rows); frames drifting more than 56 rows apart, no memory, or no
     match: not calibrated. session.txt says which. A dark run's frames go through the same combiner raw (no

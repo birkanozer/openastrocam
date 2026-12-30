@@ -387,7 +387,7 @@ line counts them ("6 presets, 4 with a master dark; no dark yet: 25x2, 25x4").
    about 45 to 50 minutes (an estimate).
 3. Iris runs one dark run per pair, back to back, and the phone may lock meanwhile. Settings > Camera shows
    `Dark frames: 3 of 4 made…` and the Camera page's session card the pair and frame. Each pair ends in
-   `OAC/DARKS/<exp>s_x<gain>_b2ispB_notemp.fits` (`_t<C>` with the temperature sensor on).
+   `OAC/DARKS/<exp>s_x<gain>_b2ispC_notemp.fits` (`_t<C>` with the temperature sensor on).
 4. **Cancel** stops the run: the master darks finished so far stay, the pair that was running is dropped (a few frames
    never stand in for a master dark). The same holds for any dark run that ends early on an error.
 
@@ -436,7 +436,7 @@ OAC/NIGHTS/2026-12-05/RAWS/M42_20s_x2_n20_20261205213000/          named as its 
     M42_20s_x2_n20_20261205213000.txt            everything about the session: mode, exposure, gain, frames, times (UTC),
                      mount position, optics, the dark used, the per-frame light level and stats, alignment, noise check,
                      the result
-OAC/DARKS/20s_x2_b2ispB_notemp.fits (+ .txt)               master darks, shared by every night (_t5 etc. with the sensor)
+OAC/DARKS/20s_x2_b2ispC_notemp.fits (+ .txt)               master darks, shared by every night (_t5 etc. with the sensor)
 OAC/DARKS/RUNS/DARK_20s_x2_n20_20261206023000/            a dark run's frames, text and preview JPEG, named the same way
 ```
 

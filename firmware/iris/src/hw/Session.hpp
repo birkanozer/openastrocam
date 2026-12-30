@@ -32,7 +32,7 @@
 //   run fails "oldrun"; a dark run makes the master, as its session would, when its text has the run's bias= line);
 //   503 {"error":"lowmem"} (memNeedStack).
 // Each run has its folder in the nights tree, a dark run in OAC/DARKS/RUNS (core/Nights, core/Session sessionDir), named <base>: frames <base>_001.fits...,
-// <base>.fits (a dark run: the master OAC/DARKS/<exp>s_x<gain>_b2ispB_notemp.fits and its .txt), the stacked JPEG in the night's
+// <base>.fits (a dark run: the master OAC/DARKS/<exp>s_x<gain>_b2ispC_notemp.fits and its .txt), the stacked JPEG in the night's
 // STACKED/<base>.jpg (a dark run: <base>.jpg in its folder; nights::stackJpg), <base>.txt (key=value head, the
 // log, end keys); an old-form folder keeps 0001.fits, stack.*, session.txt (nights::runFile). Its UTC time: the phone's, else Iris's clock (SNTP), else NODATE with an S number.
 // - The files (GET /api/cam/file, /api/files, /api/images): net/Files, whose worker starts with begin() here.
@@ -124,7 +124,7 @@ bool lastDone(const char **error);
 void noteDie(float c);  // loop task only: the ESP32 die temperature (temperatureRead()) the masters record as OACDIE
 bool fileBusy();  // any task: net/Files is sending, listing or deleting (a format and an Iris reboot wait)
 // Any task: true while an imaging session exposes (not the guide loop) or a stack runs, with its folder in `dir` ("" else).
-// `dark` (optional): an exposing light session's master dark, "OAC/DARKS/<exp>s_x<gain>_b2ispB_notemp.fits" ("" none), which its stack
+// `dark` (optional): an exposing light session's master dark, "OAC/DARKS/<exp>s_x<gain>_b2ispC_notemp.fits" ("" none), which its stack
 // will read: net/Files refuses deleting it meanwhile.
 bool writingTo(char *dir, size_t cap, bool &exposing, bool &stacking, char *dark = nullptr, size_t darkCap = 0);
 // Camera task only: a queued session, or false. Then capture(): the whole exposure run, between esp_camera_deinit of

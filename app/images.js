@@ -436,7 +436,7 @@ $("imOlder").onclick = () => loadNights(false);
 function darkRow(it) {
   const path = "OAC/DARKS/" + it.name, m = /^([\d.]+)s_x(\d+)(_[a-zA-Z0-9]+_[a-z0-9-]+)?\.fits$/i.exec(it.name);
   const meta = [size(it.size), it.time ? fmtDate(new Date(it.time * 1000)) : ""].filter(Boolean).join(" · "), step = m && /_t(-?\d+)$/.exec(m[3] || "");
-  return el("li", { class: "frow" }, el("div", { class: "name" }, m ? t("sesPresetOpt", +m[1], +m[2]) + (m[3] ? step ? " · " + step[1] + " °C" : "" : " · " + t("imDarkOld")) : it.name, el("span", { class: "meta" }, meta)),
+  return el("li", { class: "frow" }, el("div", { class: "name" }, m ? t("sesPresetOpt", +m[1], +m[2]) + (m[3] ? (step ? " · " + step[1] + " °C" : "") + (/^_b2ispB_/i.test(m[3]) ? " · " + t("imDarkPrev") : "") : " · " + t("imDarkOld")) : it.name, el("span", { class: "meta" }, meta)),
     el("div", { class: "acts" }, link(path, "FITS"), btn(t("fsDelete"), () => del(path, t("fsDelFile", it.name), $("imDarkMsg"), afterMaster, shown), "danger")));
 }
 // After a master delete: the master darks, and every dark run line (their Delete RAW offer follows the master).

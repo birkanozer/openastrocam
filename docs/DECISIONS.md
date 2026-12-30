@@ -281,3 +281,5 @@ gets an entry here, and a line there when a session could break it without knowi
   and Iris does it over the internet; an RTC would only help with the LCD alone, without phone and internet.
 - 2026-12-30 Hardware versions (user): every folder in `hardware/`, every PCB and every printed part has its own version from v0.1,
   and the number is in the file name. Rules and the current list: `hardware/README.md`. The Motus power board's "rev A" became v0.1.
+- 2026-12-30 Binned frames use the driver's sensor window with the ISP offset 16 x 7 (not 8: one row more keeps GRBG, so no colour code
+  changes), which ends the slanted strip. Mode key `b2ispC`; old `b2ispB` masters serve only re-stacks of old runs.

@@ -584,19 +584,38 @@ TEST(SessionTest, DarkNameFollowsTheRealExposure)
     // /OAC/DARKS/<exp>s_x<gain>_<mode>_<temp>.fits, shared by every night.
     char n[48];
     ASSERT_TRUE(darkName(sessionTiming(5).exposure, 1, kTempKeyNone, n, sizeof(n)));
-    EXPECT_STREQ(n, "5s_x1_b2ispB_notemp.fits");
+    EXPECT_STREQ(n, "5s_x1_b2ispC_notemp.fits");
     ASSERT_TRUE(darkName(sessionTiming(20).exposure, 4, kTempKeyNone, n, sizeof(n)));
-    EXPECT_STREQ(n, "20s_x4_b2ispB_notemp.fits");
+    EXPECT_STREQ(n, "20s_x4_b2ispC_notemp.fits");
     ASSERT_TRUE(darkName(sessionTiming(26).exposure, 8, kTempKeyNone, n, sizeof(n)));
-    EXPECT_STREQ(n, "26s_x8_b2ispB_notemp.fits");
+    EXPECT_STREQ(n, "26s_x8_b2ispC_notemp.fits");
     ASSERT_TRUE(darkName(sessionTiming(0.5).exposure, 2, kTempKeyNone, n, sizeof(n)));
-    EXPECT_STREQ(n, "0.5s_x2_b2ispB_notemp.fits");
+    EXPECT_STREQ(n, "0.5s_x2_b2ispC_notemp.fits");
     EXPECT_FALSE(darkName(5, 0, kTempKeyNone, n, sizeof(n)));
     EXPECT_FALSE(darkName(5, 1, kTempKeyNone, n, 8));
-    EXPECT_STREQ(kModeKey, "b2ispB");
+    EXPECT_STREQ(kModeKey, "b2ispC");
     EXPECT_STREQ(kTempKeyNone, "notemp");
     ASSERT_TRUE(darkName(sessionTiming(10).exposure, 4, "t-5", n, sizeof(n)));
+    EXPECT_STREQ(n, "10s_x4_b2ispC_t-5.fits");
+    ASSERT_TRUE(darkName(sessionTiming(10).exposure, 4, "t-5", n, sizeof(n), kModeKeyOld));
     EXPECT_STREQ(n, "10s_x4_b2ispB_t-5.fits");
+}
+
+// The mode a run's frames were taken in, from a header on the card: only exactly the old key gives the old mode.
+TEST(SessionTest, ModeOfARunsFrames)
+{
+    static char hdr[kFitsBlock];
+    auto modeOf = [&](const char *mode) {
+        FitsHeader h{16, 1280, 948, 10, 4, nullptr, "M42", "GRBG", "LIGHT", 0, nullptr, "t", nullptr, nullptr, 1968, mode,
+                     kTempKeyNone};
+        EXPECT_GT(fitsHeader(h, hdr, sizeof(hdr)), 0u);
+        return std::string(sessionModeOf(hdr, sizeof(hdr)));
+    };
+    EXPECT_EQ(modeOf("b2ispB"), kModeKeyOld);
+    for (const char *m : {"b2ispC", "b2ispA", "b2ispBB", "b2isp", "B2ISPB", "../x"})
+        EXPECT_EQ(modeOf(m), kModeKey) << m;
+    EXPECT_EQ(modeOf(nullptr), kModeKey);  // no OACMODE card
+    EXPECT_STREQ(sessionModeOf(hdr, 0), kModeKey);
 }
 
 namespace
@@ -611,7 +630,7 @@ bool haveName(void *, const char *name)
             return true;
     return false;
 }
-MasterPick pick(const char *want, std::initializer_list<const char *> have)
+MasterPick pick(const char *want, std::initializer_list<const char *> have, const char *mode = kModeKey)
 {
     int i = 0;
     gProbes = 0;
@@ -619,44 +638,54 @@ MasterPick pick(const char *want, std::initializer_list<const char *> have)
         h = nullptr;
     for (const char *h : have)
         gHave[i++] = h;
-    return pickMaster(sessionTiming(10).exposure, 4, want, haveName, nullptr);
+    return pickMaster(sessionTiming(10).exposure, 4, want, haveName, nullptr, mode);
 }
 }  // namespace
 
 TEST(SessionTest, PickMasterTakesOwnStepThenNearestThenNoTemp)
 {
-    MasterPick m = pick("t5", {"10s_x4_b2ispB_t5.fits", "10s_x4_b2ispB_t10.fits", "10s_x4_b2ispB_notemp.fits"});
+    MasterPick m = pick("t5", {"10s_x4_b2ispC_t5.fits", "10s_x4_b2ispC_t10.fits", "10s_x4_b2ispC_notemp.fits"});
     EXPECT_TRUE(m.found);
     EXPECT_STREQ(m.key, "t5");
     EXPECT_EQ(m.gapC, 0);
-    m = pick("t5", {"10s_x4_b2ispB_t10.fits"});
+    m = pick("t5", {"10s_x4_b2ispC_t10.fits"});
     EXPECT_STREQ(m.key, "t10");
     EXPECT_EQ(m.gapC, 5);
-    m = pick("t5", {"10s_x4_b2ispB_t0.fits", "10s_x4_b2ispB_t10.fits"});  // tie: the colder
+    m = pick("t5", {"10s_x4_b2ispC_t0.fits", "10s_x4_b2ispC_t10.fits"});  // tie: the colder
     EXPECT_STREQ(m.key, "t0");
     EXPECT_EQ(m.gapC, 5);
-    m = pick("t5", {"10s_x4_b2ispB_t-5.fits"});
+    m = pick("t5", {"10s_x4_b2ispC_t-5.fits"});
     EXPECT_STREQ(m.key, "t-5");
     EXPECT_EQ(m.gapC, 10);
-    m = pick("t5", {"10s_x4_b2ispB_t20.fits", "10s_x4_b2ispB_notemp.fits"});  // 15 C away: too far
+    m = pick("t5", {"10s_x4_b2ispC_t20.fits", "10s_x4_b2ispC_notemp.fits"});  // 15 C away: too far
     EXPECT_TRUE(m.found);
     EXPECT_STREQ(m.key, kTempKeyNone);
     EXPECT_EQ(m.gapC, 0);
-    m = pick("t5", {"10s_x4_b2ispB_t20.fits"});
+    m = pick("t5", {"10s_x4_b2ispC_t20.fits"});
     EXPECT_FALSE(m.found);
     EXPECT_LE(gProbes, 6);  // 5 steps + notemp
-    m = pick("t5", {"10s_x4_b2ispB_t15.fits"});  // +10 only
+    m = pick("t5", {"10s_x4_b2ispC_t15.fits"});  // +10 only
     EXPECT_STREQ(m.key, "t15");
     EXPECT_EQ(m.gapC, 10);
-    m = pick("notemp", {"10s_x4_b2ispB_t0.fits"});
+    m = pick("notemp", {"10s_x4_b2ispC_t0.fits"});
     EXPECT_FALSE(m.found);
-    m = pick("notemp", {"10s_x4_b2ispB_t0.fits", "10s_x4_b2ispB_notemp.fits"});
+    m = pick("notemp", {"10s_x4_b2ispC_t0.fits", "10s_x4_b2ispC_notemp.fits"});
     EXPECT_TRUE(m.found);
     EXPECT_STREQ(m.key, kTempKeyNone);
-    m = pick("t-5", {"10s_x4_b2ispB_t-15.fits"});  // -5 -> -15 is 10 C
+    m = pick("t-5", {"10s_x4_b2ispC_t-15.fits"});  // -5 -> -15 is 10 C
     EXPECT_STREQ(m.key, "t-15");
     EXPECT_EQ(m.gapC, 10);
     EXPECT_FALSE(pickMaster(sessionTiming(10).exposure, 0, "t5", haveName, nullptr).found);  // no such gain: no name, no probe
+}
+
+TEST(SessionTest, PickMasterStaysInTheFramesMode)
+{
+    EXPECT_FALSE(pick("t5", {"10s_x4_b2ispB_t5.fits", "10s_x4_b2ispB_notemp.fits"}).found);  // new frames, old masters
+    EXPECT_FALSE(pick("t5", {"10s_x4_b2ispC_t5.fits", "10s_x4_b2ispC_notemp.fits"}, kModeKeyOld).found);
+    const MasterPick m = pick("t5", {"10s_x4_b2ispC_t5.fits", "10s_x4_b2ispB_t10.fits"}, kModeKeyOld);
+    EXPECT_TRUE(m.found);
+    EXPECT_STREQ(m.key, "t10");  // the old one, though a new master of the own step is there
+    EXPECT_EQ(m.gapC, 5);
 }
 
 TEST(SessionTest, LogHeadIsKeyValue)
@@ -791,7 +820,13 @@ TEST(SessionTest, DarkMatchesOnlyItsSettings)
     mode = "b2ispA";
     ASSERT_GT(make(-32, 2556, e, 4, "DARK"), 0u);
     EXPECT_FALSE(darkMatches(hdr, sizeof(hdr), e, 4, 2556, 1920, kTempKeyNone));
+    mode = kModeKeyOld;  // an old master fits old frames only, a new one new frames only
+    ASSERT_GT(make(-32, 2556, e, 4, "DARK"), 0u);
+    EXPECT_FALSE(darkMatches(hdr, sizeof(hdr), e, 4, 2556, 1920, kTempKeyNone));
+    EXPECT_TRUE(darkMatches(hdr, sizeof(hdr), e, 4, 2556, 1920, kTempKeyNone, kModeKeyOld));
     mode = kModeKey;
+    ASSERT_GT(make(-32, 2556, e, 4, "DARK"), 0u);
+    EXPECT_FALSE(darkMatches(hdr, sizeof(hdr), e, 4, 2556, 1920, kTempKeyNone, kModeKeyOld));
     temp = "t5";
     ASSERT_GT(make(-32, 2556, e, 4, "DARK"), 0u);
     EXPECT_FALSE(darkMatches(hdr, sizeof(hdr), e, 4, 2556, 1920, kTempKeyNone));
@@ -1385,13 +1420,13 @@ TEST(SessionTest, CalibTextPerFrame)
 TEST(SessionTest, StackHistoryCards)
 {
     char b[2 * (kFitsHistoryMax + 1) + 1];
-    StackHistory h{false, "20s_x4_b2ispB_notemp.fits", 67.123, 0.912f, 0.98f, 1.054f, 412, StackComb::Clip, 1.234, 123, 45};
+    StackHistory h{false, "20s_x4_b2ispC_notemp.fits", 67.123, 0.912f, 0.98f, 1.054f, 412, StackComb::Clip, 1.234, 123, 45};
     ASSERT_TRUE(sessionStackHistory(h, b, sizeof(b)));
-    EXPECT_STREQ(b, "20s_x4_b2ispB_notemp bias 67.1 k 0.91/0.98/1.05 list 412/frame\n"
+    EXPECT_STREQ(b, "20s_x4_b2ispC_notemp bias 67.1 k 0.91/0.98/1.05 list 412/frame\n"
                     "sigma-clip kappa 3, 1.23 % rejected; repairs hot 123 cold 45");
     h.off = "drift 70 rows";  // a matching master not applied
     ASSERT_TRUE(sessionStackHistory(h, b, sizeof(b)));
-    EXPECT_STREQ(b, "20s_x4_b2ispB_notemp not applied: drift 70 rows\n"
+    EXPECT_STREQ(b, "20s_x4_b2ispC_notemp not applied: drift 70 rows\n"
                     "sigma-clip kappa 3, 1.23 % rejected; repairs hot 123 cold 45");
     h.off    = nullptr;
     h.master = nullptr;
@@ -1437,7 +1472,7 @@ TEST(SessionTest, StackHistoryMoon)
 TEST(SessionTest, StackHistoryWorstCaseFitsCards)
 {
     char b[2 * (kFitsHistoryMax + 1) + 1];
-    const StackHistory h{false, "12.345s_x8_b2ispB_notemp.fits", 255.0, 5.0f, 5.0f, 5.0f, 12135, StackComb::Clip,
+    const StackHistory h{false, "12.345s_x8_b2ispC_notemp.fits", 255.0, 5.0f, 5.0f, 5.0f, 12135, StackComb::Clip,
                          100.0, 1213440, 1213440};
     ASSERT_TRUE(sessionStackHistory(h, b, sizeof(b)));
     const char *nl = std::strchr(b, '\n');
@@ -1580,26 +1615,32 @@ TEST(SessionTest, MasterKeyFromTheRunTextTail)
 {
     const double e = sessionTiming(20).exposure;
     char key[12];
-    const std::string t = "frames_kept=20\nmaster=OAC/DARKS/20s_x4_b2ispB_notemp.fits\nx=1\n"
-                          "restack=none\nmaster=kept:OAC/DARKS/20s_x4_b2ispB_t-5.fits\nframes_kept=20\nstack=done\n";
+    const std::string t = "frames_kept=20\nmaster=OAC/DARKS/20s_x4_b2ispC_notemp.fits\nx=1\n"
+                          "restack=none\nmaster=kept:OAC/DARKS/20s_x4_b2ispC_t-5.fits\nframes_kept=20\nstack=done\n";
     ASSERT_TRUE(sessionMasterKey(t.c_str(), t.size(), e, 4, key, sizeof(key)));
     EXPECT_STREQ(key, "t-5");  // the last line wins, kept: or not
-    const std::string one = "...frame log\nmaster=OAC/DARKS/20s_x4_b2ispB_t10.fits\nstack=done\n";
+    const std::string one = "...frame log\nmaster=OAC/DARKS/20s_x4_b2ispC_t10.fits\nstack=done\n";
     ASSERT_TRUE(sessionMasterKey(one.c_str(), one.size(), e, 4, key, sizeof(key)));
     EXPECT_STREQ(key, "t10");
-    for (const char *bad : {"master=OAC/DARKS/20s_x1_b2ispB_t10.fits\n",   // another gain
-                            "master=OAC/DARKS/10s_x4_b2ispB_t10.fits\n",   // another exposure
-                            "master=OAC/DARKS/../20s_x4_b2ispB_t10.fits\n", "master=OAC/DARKS/20s_x4_b2ispB_t1x.fits\n",
-                            "master=OAC/DARKS/20s_x4_b2ispB_.fits\n", "xmaster=OAC/DARKS/20s_x4_b2ispB_t10.fits\n",
-                            "dark=OAC/DARKS/20s_x4_b2ispB_t10.fits\n", "stack=done\n", ""})
+    for (const char *bad : {"master=OAC/DARKS/20s_x1_b2ispC_t10.fits\n",   // another gain
+                            "master=OAC/DARKS/10s_x4_b2ispC_t10.fits\n",   // another exposure
+                            "master=OAC/DARKS/../20s_x4_b2ispC_t10.fits\n", "master=OAC/DARKS/20s_x4_b2ispC_t1x.fits\n",
+                            "master=OAC/DARKS/20s_x4_b2ispC_.fits\n", "xmaster=OAC/DARKS/20s_x4_b2ispC_t10.fits\n",
+                            "dark=OAC/DARKS/20s_x4_b2ispC_t10.fits\n", "stack=done\n", ""})
     {
         const std::string s = std::string("x\n") + bad;
         EXPECT_FALSE(sessionMasterKey(s.c_str(), s.size(), e, 4, key, sizeof(key))) << bad;
     }
     // A cut tail: the line must start after a newline, so a line's cut end never passes for one.
-    const std::string cut = "ster=OAC/DARKS/20s_x4_b2ispB_t10.fits\n";
+    const std::string cut = "ster=OAC/DARKS/20s_x4_b2ispC_t10.fits\n";
     EXPECT_FALSE(sessionMasterKey(cut.c_str(), cut.size(), e, 4, key, sizeof(key)));
     EXPECT_FALSE(sessionMasterKey(nullptr, 0, e, 4, key, sizeof(key)));
+    // The line must name a master of the run's own mode.
+    const std::string old = "x\nmaster=OAC/DARKS/20s_x4_b2ispB_t10.fits\n";
+    EXPECT_FALSE(sessionMasterKey(old.c_str(), old.size(), e, 4, key, sizeof(key)));
+    ASSERT_TRUE(sessionMasterKey(old.c_str(), old.size(), e, 4, key, sizeof(key), kModeKeyOld));
+    EXPECT_STREQ(key, "t10");
+    EXPECT_FALSE(sessionMasterKey(one.c_str(), one.size(), e, 4, key, sizeof(key), kModeKeyOld));
 }
 
 // m14 t03: the dark advice says which step it wants and which master was used instead (the sensor On only).

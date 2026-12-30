@@ -113,7 +113,7 @@ TEST(DarksTest, NameIsTheOneALightLooksFor)
 {
     char a[40], b[40];
     ASSERT_TRUE(darkNameFor(10, 4, a, sizeof(a)));
-    EXPECT_STREQ(a, "10s_x4_b2ispB_notemp.fits");
+    EXPECT_STREQ(a, "10s_x4_b2ispC_notemp.fits");
     // The name of a session's stack is darkName(real exposure), and the real exposure is whole sensor lines.
     ASSERT_TRUE(darkName(sessionTiming(0.5).exposure, 1, kTempKeyNone, b, sizeof(b)));
     ASSERT_TRUE(darkNameFor(0.5, 1, a, sizeof(a)));
@@ -125,7 +125,8 @@ TEST(DarksTest, TodoSkipsPairsThatHaveAMaster)
 {
     DarkPlan p;
     ASSERT_TRUE(parse("10x1,10x4,20x1,20x4", p));
-    std::set<std::string> on{"10s_x4_b2ispB_notemp.fits", "20s_x1_b2ispB_notemp.fits", "10s_x1.fits"};  // an old master does not count
+    std::set<std::string> on{"10s_x4_b2ispC_notemp.fits", "20s_x1_b2ispC_notemp.fits", "10s_x1.fits",
+                             "10s_x1_b2ispB_notemp.fits"};  // old masters do not count
     uint8_t idx[kDarkPairsMax];
     auto have = [](void *c, const char *name) { return static_cast<std::set<std::string> *>(c)->count(name) > 0; };
     EXPECT_EQ(darkTodo(p, kTempKeyNone, have, &on, idx), 2);
@@ -133,8 +134,8 @@ TEST(DarksTest, TodoSkipsPairsThatHaveAMaster)
     EXPECT_EQ(idx[1], 3);
     on.clear();
     EXPECT_EQ(darkTodo(p, kTempKeyNone, have, &on, idx), 4);
-    on = {"10s_x1_b2ispB_notemp.fits", "10s_x4_b2ispB_notemp.fits", "20s_x1_b2ispB_notemp.fits",
-          "20s_x4_b2ispB_notemp.fits"};
+    on = {"10s_x1_b2ispC_notemp.fits", "10s_x4_b2ispC_notemp.fits", "20s_x1_b2ispC_notemp.fits",
+          "20s_x4_b2ispC_notemp.fits"};
     EXPECT_EQ(darkTodo(p, kTempKeyNone, have, &on, idx), 0);
 }
 
@@ -144,8 +145,8 @@ TEST(DarksTest, TodoChecksTheBatchStep)
 {
     DarkPlan p;
     ASSERT_TRUE(parse("10x1,10x4,20x1,20x4", p));
-    std::set<std::string> on{"10s_x1_b2ispB_notemp.fits", "10s_x4_b2ispB_t5.fits", "20s_x1_b2ispB_t10.fits",
-                             "20s_x4_b2ispB_t-5.fits"};
+    std::set<std::string> on{"10s_x1_b2ispC_notemp.fits", "10s_x4_b2ispC_t5.fits", "20s_x1_b2ispC_t10.fits",
+                             "20s_x4_b2ispC_t-5.fits"};
     uint8_t idx[kDarkPairsMax];
     auto have = [](void *c, const char *name) { return static_cast<std::set<std::string> *>(c)->count(name) > 0; };
     EXPECT_EQ(darkTodo(p, "t5", have, &on, idx), 3);

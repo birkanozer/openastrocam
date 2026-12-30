@@ -581,21 +581,28 @@ bool sessionFitsCard(int count, uint64_t frameBytes, uint64_t stackBytes, uint32
     return (need + kMB - 1) / kMB + kSessionMarginMB <= freeMB;
 }
 
-bool darkName(double exposure, int gain, const char *tempKey, char *out, size_t cap)
+const char *sessionModeOf(const char *hdr, size_t n)
+{
+    char v[72];
+    return fitsCard(hdr, n, "OACMODE", v, sizeof(v)) && std::strcmp(v, kModeKeyOld) == 0 ? kModeKeyOld : kModeKey;
+}
+
+bool darkName(double exposure, int gain, const char *tempKey, char *out, size_t cap, const char *mode)
 {
     char exp[16];
     if (!sessionExpText(exposure, exp, sizeof(exp)) || gain < 1)
         return false;
-    const int n = std::snprintf(out, cap, "%ss_x%d_%s_%s.fits", exp, gain, kModeKey, tempKey);
+    const int n = std::snprintf(out, cap, "%ss_x%d_%s_%s.fits", exp, gain, mode, tempKey);
     return n > 0 && static_cast<size_t>(n) < cap;
 }
 
-MasterPick pickMaster(double exposure, int gain, const char *wantKey, bool (*have)(void *, const char *), void *ctx)
+MasterPick pickMaster(double exposure, int gain, const char *wantKey, bool (*have)(void *, const char *), void *ctx,
+                      const char *mode)
 {
     MasterPick m{"", 0, false};
     char name[56];
     auto try_ = [&](const char *key) {
-        if (!darkName(exposure, gain, key, name, sizeof(name)) || !have(ctx, name))
+        if (!darkName(exposure, gain, key, name, sizeof(name), mode) || !have(ctx, name))
             return false;
         std::snprintf(m.key, sizeof(m.key), "%s", key);
         m.found = true;
@@ -637,7 +644,7 @@ bool sessionTempText(const TempStats &st, const char *key, int gapC, char *out, 
     return n > 0 && static_cast<size_t>(n) < cap;
 }
 
-bool sessionMasterKey(const char *tail, size_t n, double exposure, int gain, char *key, size_t cap)
+bool sessionMasterKey(const char *tail, size_t n, double exposure, int gain, char *key, size_t cap, const char *mode)
 {
     static const char kLine[] = "\nmaster=";
     constexpr size_t kL       = sizeof(kLine) - 1;
@@ -674,7 +681,7 @@ bool sessionMasterKey(const char *tail, size_t n, double exposure, int gain, cha
         return false;
     std::memcpy(want, k.data(), k.size());
     want[k.size()] = '\0';
-    if (!darkName(exposure, gain, want, name, sizeof(name)) || line != name)
+    if (!darkName(exposure, gain, want, name, sizeof(name), mode) || line != name)
         return false;
     std::memcpy(key, want, k.size() + 1);
     return true;
@@ -693,7 +700,8 @@ bool darkCurrent(const char *hdr, size_t n)
     return !exposureWasCut(fitsCard(hdr, n, "OACVTS", w, sizeof(w)) ? 1 : 0, std::strtod(v, nullptr));
 }
 
-bool darkMatches(const char *hdr, size_t n, double exposure, int gain, int w, int h, const char *tempKey)
+bool darkMatches(const char *hdr, size_t n, double exposure, int gain, int w, int h, const char *tempKey,
+                 const char *mode)
 {
     char v[72];
     auto num = [&](const char *key, double &out) {
@@ -708,7 +716,7 @@ bool darkMatches(const char *hdr, size_t n, double exposure, int gain, int w, in
         return false;
     if (!fitsCard(hdr, n, "IMAGETYP", v, sizeof(v)) || std::strcmp(v, "DARK") != 0 || !darkCurrent(hdr, n))
         return false;
-    if (!fitsCard(hdr, n, "OACMODE", v, sizeof(v)) || std::strcmp(v, kModeKey) != 0 ||
+    if (!fitsCard(hdr, n, "OACMODE", v, sizeof(v)) || std::strcmp(v, mode) != 0 ||
         !fitsCard(hdr, n, "OACTEMP", v, sizeof(v)) || std::strcmp(v, tempKey) != 0)
         return false;
     const double tol = std::fmax(0.001, 0.005 * exposure);

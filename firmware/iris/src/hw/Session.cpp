@@ -66,8 +66,8 @@ namespace
 // files keep 2556 columns. The DVP bus carries the sensor's top 8 of 10 bits (D9..D2).
 // That full-resolution geometry is the guide loop's, the Frame loop's and the solve exposure's (they keep no photo).
 // Sessions, single shots and dark runs shoot hardware 2x2 binned ISP RAW set B (setupBin2): the driver at
-// FRAMESIZE_HD with its size override 1280x948 (no driver entry; 948 rows arrive of the 960 the sensor is set to, the
-// ISP's border lines), two frame buffers (frame cadence = exposure), every column stored.
+// FRAMESIZE_HD with its size override 1280x948 (no driver entry; the first 948 of the sensor's 960 rows are
+// kept), two frame buffers (frame cadence = exposure), every column stored.
 struct Geo
 {
     int fbW;      // frame buffer row stride
@@ -210,6 +210,7 @@ struct StackJob
     uint32_t *hot = nullptr;  // the master hot list of the session's prep (core/Calib, mem::port), the stack frees it
     size_t nHot   = 0;
     float temporalSigma = 0;  // ADU, from the session's frames 1-2 (0 = not measured)
+    const char *mode = kModeKey;  // the register set its frames were taken in (their OACMODE; a re-stack: frame 1's)
     char tempKey[12] = "";    // the run's temperature step at its start (its frames' OACTEMP; a re-stack: frame 1's)
     MasterPick pick{};        // a light session's master, the camera task's pick (its prep); a re-stack picks in stack()
     Star ref[kMaxStars];      // frame 1's stars (star-image px): the stack rule's free mask; a re-stack finds them
@@ -873,9 +874,9 @@ void setupRaw(const SessionTiming &t, int gainReg, char *regs, size_t cap, const
     std::snprintf(regs + n, n < cap ? cap - n : 0, "3820=%02X 3821=%02X", v20, v21);
 }
 
-// Hardware 2x2 binned ISP RAW set B (design §3.2), one table in this order: manual exposure and gain, the 2560x1920
-// window at (32,16) as setupRaw, DVP output 1280x960 (948 rows arrive), 2x2 subsampling with vertical and horizontal
-// binning (no flip or mirror: they would move the Bayer phase), the binning timing, then the timing, exposure and gain
+// Hardware 2x2 binned ISP RAW set B (design §3.2), one table in this order: manual exposure and gain, the driver's
+// window (0,0)-(2623,1951) with the ISP offset 16 x 7, DVP output 1280x960 (the first 948 rows kept), 2x2 subsampling with
+// vertical and horizontal binning (no flip or mirror: they would move the Bayer phase), the binning timing, then the timing, exposure and gain
 // (sessionTiming / sessionGainReg as setupRaw), the black level calibration off, then ISP RAW set B: ISP RAW with
 // defect pixel correction only (lens, gamma, colour interpolation, white balance and scaler off), the formatter and
 // BLC line values of the application note. Fills `regs` with what was written (session.txt).
@@ -889,9 +890,12 @@ void setupBin2(const SessionTiming &t, int gainReg, char *regs, size_t cap)
     };
     const int head[][2] = {
         {0x3503, 0x03},  // manual exposure and gain
-        {0x3800, 0x00}, {0x3801, 0x20}, {0x3802, 0x00}, {0x3803, 0x10},  // window start (32,16)
-        {0x3804, 0x0A}, {0x3805, 0x1F}, {0x3806, 0x07}, {0x3807, 0x8F},  // window end (2591,1935)
+        {0x3800, 0x00}, {0x3801, 0x00}, {0x3802, 0x00}, {0x3803, 0x00},  // window start (0,0)
+        {0x3804, 0x0A}, {0x3805, 0x3F}, {0x3806, 0x07}, {0x3807, 0x9F},  // window end (2623,1951)
         {0x3808, 0x05}, {0x3809, 0x00}, {0x380A, 0x03}, {0x380B, 0xC0},  // DVP output 1280x960
+        // The ISP offset, in binned pixels, needs the window's margin: with a window of exactly 2560x1920 the top lines
+        // came 16 px short (a sheared strip). y is 7, not the driver's 8: the sensor reads BGGR, one row more is GRBG.
+        {0x3810, 0x00}, {0x3811, 0x10}, {0x3812, 0x00}, {0x3813, 0x07},
         {0x3814, 0x31}, {0x3815, 0x31},                                  // x/y subsample increments: 2x2
     };
     for (const auto &r : head)
@@ -1175,6 +1179,7 @@ const char *restackScan(Stacker &s, BufSet &bufs)
     // The run's date for the stack FITS (DATE-OBS), a master and its .txt: frame 1's, else none.
     if (!fitsCard(hdr, kFitsHeaderMax, "DATE-OBS", v, sizeof(v)) || !sessionTimeOfFits(v, s.job.req.time, sizeof(s.job.req.time)))
         s.job.req.time[0] = '\0';
+    s.job.mode     = sessionModeOf(hdr, kFitsHeaderMax);  // its master, taken or made, is one of the same mode
     s.job.req.dark = fitsCard(hdr, kFitsHeaderMax, "IMAGETYP", v, sizeof(v)) && std::strcmp(v, "DARK") == 0;
     FitsOptics &o = s.job.optics;  // the optics the frames were taken with, not today's
     o             = FitsOptics{};
@@ -1812,12 +1817,12 @@ void stack(Stacker &s)
     char darkKey[12];  // a dark run's master key
     tempKey(temps.n > 0, temps.med, darkKey, sizeof(darkKey));
     const MasterPick pick = isDark || error || moon ? MasterPick{"", 0, false}
-                            : restack       ? pickMaster(s.job.exposure, s.job.gain, s.job.tempKey, masterOnCard, nullptr)
+                            : restack       ? pickMaster(s.job.exposure, s.job.gain, s.job.tempKey, masterOnCard, nullptr, s.job.mode)
                                             : s.job.pick;
     // No pick: darkFile is the own step's name, so `there` below answers as before (a cut file counts as there).
     const bool ownStep = !pick.found || std::strcmp(pick.key, s.job.tempKey) == 0;
     if (!error && (moon || !darkName(s.job.exposure, s.job.gain, isDark ? darkKey : pick.found ? pick.key : s.job.tempKey,
-                                     darkFile, sizeof(darkFile))))
+                                     darkFile, sizeof(darkFile), s.job.mode)))
         darkFile[0] = '\0';
     if (!error && darkFile[0])
         std::snprintf(darkPath, sizeof(darkPath), "/sd/OAC/DARKS/%s", darkFile);
@@ -1908,7 +1913,7 @@ void stack(Stacker &s)
             curMasterThere = ownStep && there && (!readOk || darkCurrent(dhdr, kFitsBlock));  // a master from before the fix is missing
             portEXIT_CRITICAL(&lock);
         }
-        masterOk = pick.found && readOk && darkMatches(dhdr, kFitsBlock, s.job.exposure, s.job.gain, kW, kH, pick.key);
+        masterOk = pick.found && readOk && darkMatches(dhdr, kFitsBlock, s.job.exposure, s.job.gain, kW, kH, pick.key, s.job.mode);
         if (pick.found && !ownStep)
             logf(s, "dark: no master of this run's step %s, OAC/DARKS/%s is %d C away\n", s.job.tempKey, darkFile,
                  pick.gapC);
@@ -2067,7 +2072,7 @@ void stack(Stacker &s)
         // Header, then strips.
         fh = FitsHeader{-32, kW, kH, s.job.exposure, s.job.gain, nullptr, s.job.req.target, kBayer,
                         isDark ? "DARK" : "LIGHT", N, nullptr, software(), nullptr,
-                        s.job.optics.focalLen > 0 && !isDark ? &s.job.optics : nullptr, s.job.vts, kModeKey,
+                        s.job.optics.focalLen > 0 && !isDark ? &s.job.optics : nullptr, s.job.vts, s.job.mode,
                         isDark ? darkKey : s.job.tempKey};
         // A master's bias is its run's (capture()'s bias frames); a light stack's is the master's it was calibrated with.
         // The die is the frames' mean, or for a re-stack the one at stack time.
@@ -2441,7 +2446,7 @@ void stack(Stacker &s)
             static char txt[kRunFileMax + 240];  // stack task only
             int tn = std::snprintf(txt, sizeof(txt),
                                    "exposure=%s\ngain=%d\nframes=%d\nrun=%s\nstart_utc=%s\nmode=%s\ntemp=%s\n", exp,
-                                   s.job.gain, N, s.job.dir, start, kModeKey, darkKey);
+                                   s.job.gain, N, s.job.dir, start, s.job.mode, darkKey);
             if (fh.bias >= 0 && tn > 0 && static_cast<size_t>(tn) < sizeof(txt))
                 tn += std::snprintf(txt + tn, sizeof(txt) - tn, "bias=%.2f\n", fh.bias);
             if (fh.die >= 0 && tn > 0 && static_cast<size_t>(tn) < sizeof(txt))
@@ -2450,7 +2455,8 @@ void stack(Stacker &s)
                 std::snprintf(txt + tn, sizeof(txt) - tn, "iris=%s\n", kIrisVersion);
             TextJob tj{txtPath, txt, "w"};
             sd::job(textJob, &tj);
-            darks::masterMade(s.job.exposure, s.job.gain);  // a dark run's pair, or any dark session: its preset mark
+            if (std::strcmp(s.job.mode, kModeKey) == 0)  // an old run's master serves no new session: no mark
+                darks::masterMade(s.job.exposure, s.job.gain);  // a dark run's pair, or any dark session: its preset mark
         }
     }
     sd::refreshFreeSpace();
@@ -3183,8 +3189,8 @@ void capture(const Job &taken, void (*idle)())
                       "target: %s\nstart time (UTC; the phone's, else Iris's clock): %s\n"
                       "exposure: %s s %s, %.6f s set (%d lines x HTS %d at 10 MHz), frame period %.4f s\n"
                       "frames: %d, gain: x%d (0x350A/B = 0x%03X), black level calibration off (raw black about 67 ADU)\n"
-                      "frame: sensor window 2560x1920 at (32,16), 2x2 binned to 1280x960 of which 1280x948 arrive (the "
-                      "ISP keeps 12 border rows); the bus carries 8 of the sensor's 10 bits; sessions keep no "
+                      "frame: sensor window 2624x1952 at (0,0), ISP offset 16 x 7, 2x2 binned to 1280x960, the first "
+                      "948 rows kept; the bus carries 8 of the sensor's 10 bits; sessions keep no "
                       "full-resolution frame (2592x1944 not reached); FITS pixel size and scale are 2x the optics "
                       "line's per sensor pixel\n"
                       "registers: %s\n"

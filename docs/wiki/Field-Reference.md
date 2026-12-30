@@ -263,7 +263,7 @@ enforces them.
 | Field | Section | What it is | Values |
 | --- | --- | --- | --- |
 | Nights | Nights | Sessions (frames, stack, session.txt; a single shot is a session of one frame) by night (an older Iris's dark runs too): /OAC/NIGHTS/<evening's UTC date>/. A few nights load at a time; a picture loads only when you tap it, so Iris's connection and memory stay free. |  |
-| Master darks | Master darks | One master dark per exposure, gain and camera temperature step, shared by every night: /OAC/DARKS/<exp>s_x<gain>_b2ispB_<notemp\|t<°C>>.fits (t5 = the 5 °C step, notemp = no temperature reading). |  |
+| Master darks | Master darks | One master dark per exposure, gain and camera temperature step, shared by every night: /OAC/DARKS/<exp>s_x<gain>_b2ispC_<notemp\|t<°C>>.fits (t5 = the 5 °C step, notemp = no temperature reading). |  |
 | Dark runs | Dark runs | The RAW frames each dark run leaves, beside the master darks: /OAC/DARKS/RUNS/. Once its master dark is made, Delete RAW frees the space (the master stays); Stack again makes the master from a whole run's frames. |  |
 
 ### Settings > Setup

@@ -133,7 +133,7 @@ One line per master dark (exposure and gain), six at a time (**More (n)**): the 
 `.txt` goes with it). They are
 shared by every night ([Dark frames](Camera-and-Imaging#dark-frames)).
 
-A master is named `<exp>s_x<gain>_b2ispB_<step>.fits`. The two keys say how it was made: `b2ispB` is the mode (2x2
+A master is named `<exp>s_x<gain>_b2ispC_<step>.fits`. The two keys say how it was made: `b2ispC` is the mode (2x2
 hardware binning, ISP RAW, register set B), the step the camera's temperature. Without the camera temperature sensor
 ([Hardware](Hardware#camera-temperature-sensor-optional-not-bench-tested)) it is always `notemp` (also with the sensor On and no NTC fitted), and a light subtracts
 only a master with the same keys. With the sensor on, the step is the median of the run's readings in 5 °C steps (`t5`,
@@ -144,7 +144,11 @@ least as many frames replaces the master of the same step.
 
 A master from before binning (full resolution, no keys in its name) is listed with "old, unused": it is kept, never subtracted and never counted for "no dark yet". Delete it when you like.
 
-The FITS files carry the camera's mode: `XBINNING` and `YBINNING` (2), `OACMODE` (`b2ispB`), `OACTEMP` (the step, `notemp` without a reading),
+Masters listed with "only for older sessions" (`b2ispB` in the file name) are from before the slanted strip at the top of the frames was fixed. New sessions do
+not use them, so take the dark frames again. An old session still re-stacks with its old master: keep it as long as you
+want to stack those sessions again.
+
+The FITS files carry the camera's mode: `XBINNING` and `YBINNING` (2), `OACMODE` (`b2ispC`), `OACTEMP` (the step, `notemp` without a reading),
 `OACVTS` (the sensor's frame length written), `EXPTIME`, `OACDIE` (the ESP32's die temperature, for information only),
 `CCD-TEMP` (the camera sensor's temperature in °C, on every frame with a reading; in a stack the median of its frames' readings),
 and in a master `OACBIAS` (the median of its bias frames) and `STACKCNT` (frames combined). A stack's `HISTORY` lists
@@ -186,7 +190,7 @@ Nothing is deleted on its own: a run stays until you delete it.
 OAC/NIGHTS/<night>/STACKED/     the stacked JPEGs only: <name>.jpg, one per session
 OAC/NIGHTS/<night>/RAWS/        one folder per session, named as its JPEG, <target>_<exp>s_x<gain>_n<count>_<UTC
                                  start>: its frames (<name>_001.fits), <name>.fits and <name>.txt (the session text)
-OAC/DARKS/                      master darks (<exp>s_x<gain>_b2ispB_<notemp|t<C>>.fits)
+OAC/DARKS/                      master darks (<exp>s_x<gain>_b2ispC_<notemp|t<C>>.fits)
 OAC/DARKS/RUNS/                 one folder per dark run (target DARK), its preview JPEG in it
 OAC/NIGHTS/<night>/DARKRUNS/    an older Iris's dark runs (listed, never moved)
 OAC/CATALOG/                    the star and object catalogs (Settings > SD card)

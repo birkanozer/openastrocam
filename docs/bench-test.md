@@ -577,6 +577,10 @@ Both good update paths must pass before the rig goes out.
   - [ ] **B1 geometry**: frames arrive as 1280x948 with the exact override, no drops over 50 frames, `fb->len` logged;
         which 12 rows are missing (compare a binned and a full-resolution frame of the same scene).
   - [x] **B2 Bayer phase**: the colour bar test pattern on bin2 + set B: GRBG (2026-12-10), `kBayer` follows it.
+  - [ ] **B2b window of `b2ispC`** (offset y 7): a lit frame with straight edges and strong colours: no strip in rows 0-80, no
+        black band at the left, right colours, clean small stars and hot pixels (defect correction on the odd row).
+  - [ ] **B2c old runs**: re-stack an old `b2ispB` light run (subtracts its `b2ispB` master) and dark run (writes a
+        `b2ispB` master); Delete RAW of an old dark run is refused when only a `b2ispC` master is there.
   - [ ] **B3 cadence**: 20 x 10 s and 20 x 20 s frames at the exposure; settle and nudge drops by timestamp.
   - [ ] **B4 heap**: boot `heap tasks up` / `cam ready`; a session's `session RAW and buffers` and `stack buffers
         taken` lines; the self-test's `tls.github` margin right after a session (`-DOAC_SELFTEST`, its own flash); a
