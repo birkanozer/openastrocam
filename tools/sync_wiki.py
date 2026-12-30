@@ -12,6 +12,7 @@ The commit is made as the GitHub user's noreply address (`gh api user`), never t
 import argparse
 import filecmp
 import io
+import os
 import tarfile
 import shutil
 import subprocess
@@ -20,6 +21,13 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def drop_git_env():
+    """A git hook in a linked worktree exports GIT_DIR (and GIT_INDEX_FILE), which beats `git -C`: without this, the commit and
+    push meant for the wiki clone went to this repo's dev (2026-12-30)."""
+    for k in subprocess.run(["git", "rev-parse", "--local-env-vars"], check=True, text=True, capture_output=True).stdout.split():
+        os.environ.pop(k, None)
 
 
 def run(cmd, **kw):
@@ -66,6 +74,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dry-run", action="store_true", help="copy and commit in the temp folder, but do not push")
     a = ap.parse_args()
+    drop_git_env()
     if subprocess.run([sys.executable, str(ROOT / "tools" / "leak_scan.py"), "--repo"]).returncode:
         sys.exit("sync_wiki: leak scan failed: nothing pushed")
     repo = run(["gh", "repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner"], cwd=ROOT)
