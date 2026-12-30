@@ -22,5 +22,5 @@ Hardware: 8 M3 heat-set inserts (4 mm holes): 4 in the tray, 4 in `screen_back`.
 Order: Robin into the tray (from the rear, then forward), its cables, the board's cables (J4's plug sits under the lid), lid.
 Keep the TX/RX/GND wires twisted together and apart from the motor cables; cross those at a right angle.
 
-Checked against the OAE STEP model at 25-65 degrees latitude: nothing touches, 1.6 mm at the closest (65 degrees). The
+Checked against the OAE STEP model at 25-65 degrees latitude: nothing touches, 1.7 mm at the closest. The
 telescope, cables and tripod are not in that check.
