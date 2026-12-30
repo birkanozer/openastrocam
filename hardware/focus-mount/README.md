@@ -119,9 +119,9 @@ Do not over-tension: the 28BYJ-48 bearing is plain brass and tolerates only a li
 With `openscad` (Windows: `"C:/Program Files/OpenSCAD/openscad.com"`) in this folder. STLs are build
 output and not committed.
 
-    openscad -o bracket.stl      -D 'part="bracket"'      -D print_pose=true focus_mount.scad
-    openscad -o motor_plate.stl  -D 'part="motor_plate"'  -D print_pose=true focus_mount.scad
-    openscad -o knob_pulley.stl  -D 'part="knob_pulley"'  focus_mount.scad
-    openscad -o motor_pulley.stl -D 'part="motor_pulley"' focus_mount.scad
+    openscad -o bracket-v0.1.stl      -D 'part="bracket"'      -D print_pose=true focus_mount.scad
+    openscad -o motor_plate-v0.1.stl  -D 'part="motor_plate"'  -D print_pose=true focus_mount.scad
+    openscad -o knob_pulley-v0.1.stl  -D 'part="knob_pulley"'  focus_mount.scad
+    openscad -o motor_pulley-v0.1.stl -D 'part="motor_pulley"' focus_mount.scad
 
 Preview picture: `-D 'part="assembly"' --camera=25,20,35,70,0,160,330 --projection=p`.

@@ -116,10 +116,10 @@ nose end, ESP32 plate not fitting the post, rail reaching the Barlow, ...) stops
 With `openscad` (Windows: `"C:/Program Files/OpenSCAD/openscad.com"`) in this folder. STLs are build
 output and are not committed. `print_pose=true` puts each part in its print orientation.
 
-    openscad -o collar.stl  -D 'part="collar"'  -D print_pose=true camera_arm.scad
-    openscad -o arm.stl     -D 'part="arm"'     -D print_pose=true camera_arm.scad
-    openscad -o cup.stl     -D 'part="cup"'     -D print_pose=true camera_arm.scad
-    openscad -o carrier.stl -D 'part="carrier"' -D print_pose=true camera_arm.scad
+    openscad -o collar-v0.1.stl  -D 'part="collar"'  -D print_pose=true camera_arm.scad
+    openscad -o arm-v0.1.stl     -D 'part="arm"'     -D print_pose=true camera_arm.scad
+    openscad -o cup-v0.1.stl     -D 'part="cup"'     -D print_pose=true camera_arm.scad
+    openscad -o carrier-v0.1.stl -D 'part="carrier"' -D print_pose=true camera_arm.scad
 
 Pictures: `-D 'part="assembly"'` with `-D eyepiece=12.5`, `-D swing=0` or `-D swing=90`, and
 `-D section=true` (look from -y) for the cross-section. `-D swing_dir=-1` mirrors the swing direction

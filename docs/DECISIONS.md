@@ -279,3 +279,5 @@ gets an entry here, and a line there when a session could break it without knowi
   nebula other than a planetary under 16 mag/arcsec2 as a whole (an assumption) has no usable brightness. Spec: `plans/m35-pages-calc/design.md`.
 - 2026-12-30 No RTC on the Motus power board (m42, user): unnecessary effort. The phone already sets the clock when it connects,
   and Iris does it over the internet; an RTC would only help with the LCD alone, without phone and internet.
+- 2026-12-30 Hardware versions (user): every folder in `hardware/`, every PCB and every printed part has its own version from v0.1,
+  and the number is in the file name. Rules and the current list: `hardware/README.md`. The Motus power board's "rev A" became v0.1.

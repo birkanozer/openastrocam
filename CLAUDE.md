@@ -65,6 +65,8 @@ Feature work follows the global **`feature-workflow`** skill. Keys it reads:
   `docs/porting-a-board.md`: pins from the vendor's pinout plus a cross-check, never copied from Marlin/Klipper, never
   guessed; status in `docs/boards.md` and the README table. Shared code tests `OAC_STM32`, never a board id. User
   options: `docs/configuration.md` (one `#define` per line).
+- `hardware/`: every folder, PCB and printed part has its own version from v0.1, listed in `hardware/README.md`; the number
+  is in the name of every file that is printed or ordered (`lid-v0.1.stl`) and on the PCB. Read its rules before a change.
 - Public repo, no personal details in tracked files: no WiFi names, LAN IPs, user or home-folder paths, e-mail, real
   names beyond the GitHub owner. Neutral names in plans, BACKLOG and bench scripts; local values in git-ignored files
   (`leak_scan --repo` in the gate checks it).
