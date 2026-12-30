@@ -82,7 +82,7 @@ PARTS = [
          pads={'1': 'GATE', '2': 'VSW'}),
     dict(ref='C10', fp=C0805, val='470nF 50V', lcsc='C2991505', mpn='0805B474K500CT-C', comment='470nF 50V X7R 0805',
          pads={'1': 'GATE', '2': 'VSW'}),
-    dict(ref='Q2', fp='Package_TO_SOT_SMD:SOT-23', val='2N7002', lcsc='C8545', mpn='2N7002', comment='N-MOSFET 60V SOT-23',
+    dict(ref='Q2', fp='Package_TO_SOT_SMD:SOT-23', val='2N7002', lcsc='C65189', mpn='2N7002,215', comment='N-MOSFET 60V SOT-23',
          pads={'1': 'ZN', '2': GND, '3': 'GDRV'}),
     dict(ref='D4', fp='Diode_SMD:D_SOD-123', val='BZT52C6V8', lcsc='C353510', mpn='BZT52C6V8', comment='Zener 6.8V SOD-123',
          pads={'1': 'VBUS', '2': 'ZN'}),
@@ -95,7 +95,7 @@ PARTS = [
          pads={'1': 'V15', '2': GND}),
     *[dict(ref=f'C{i}', fp='flatcap', val='1000uF 35V', lcsc='C88743', mpn='35YXJ1000M12.5X20',
            comment='1000uF 35V 105C 12.5x20 radial, mounted lying flat', pads={'1': 'V15', '2': GND}) for i in (1, 2, 3, 4)],
-    dict(ref='C5', fp=C0805, val='100nF 50V', lcsc='C38141', mpn='0805B104K500NT', comment='100nF 50V X7R 0805',
+    dict(ref='C5', fp=C0805, val='100nF 50V', lcsc='C49678', mpn='CC0805KRX7R9BB104', comment='100nF 50V X7R 0805',
          pads={'1': 'V15', '2': GND}),
     # Robin side: power out, signals, supply sense, power LED, the Iris link socket
     dict(ref='J3', fp='TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal', val='ROBIN PWR',
@@ -108,9 +108,9 @@ PARTS = [
          pads={'1': 'V15', '2': 'SENSE'}),
     dict(ref='R8', fp=R0805, val='10k 1%', lcsc='C17414', mpn='0805W8F1002T5E', comment='10k 1% 0805 (sense bottom)',
          pads={'1': 'SENSE', '2': GND}),
-    dict(ref='R9', fp=R0805, val='4.7k', lcsc='C17673', mpn='0805W8F4701T5E', comment='4.7k 1% 0805',
+    dict(ref='R9', fp=R0805, val='5.1k', lcsc='C27834', mpn='0805W8F5101T5E', comment='5.1k 1% 0805',
          pads={'1': 'V15', '2': 'LED'}),
-    dict(ref='D3', fp='LED_SMD:LED_0805_2012Metric', val='GREEN', lcsc='C2297', mpn='KT-0805G', comment='LED green 0805',
+    dict(ref='D3', fp='LED_SMD:LED_0805_2012Metric', val='RED', lcsc='C2295', mpn='KT-0805R', comment='LED red 0805',
          pads={'1': GND, '2': 'LED'}),
     dict(ref='F2', fp='Fuse:Fuse_1812_4532Metric', val='2A PTC', lcsc='C7433877', mpn='BSMD1812-200-33V',
          comment='PTC 2A hold 33V 1812 (link VBUS)', pads={'1': 'V15', '2': 'VLINK'}),
@@ -128,15 +128,16 @@ PARTS = [
 
 # Placement: board mm (y up), rotation in KiCad degrees (counter-clockwise on screen).
 PLACE = {
-    # Left edge (away from the AZ motor): both USB-C sockets. Right edge (AZ motor side, next to the Robin): J3 and J4.
-    'J1': (3.15, 37.5, 270), 'U1': (14.0, 43.5, 180), 'C7': (19.7, 45.5, 0), 'R1': (8.0, 49.4, 90),
+    # Left edge (away from the AZ motor): both USB-C sockets, their mouths 1.5 mm out of the board, in
+    # the box wall's Type-C holes. Right edge (AZ motor side, next to the Robin): J3 and J4.
+    'J1': (2.15, 37.5, 270), 'U1': (14.0, 43.5, 180), 'C7': (19.7, 45.5, 0), 'R1': (8.0, 49.4, 90),
     'C6': (10.6, 33.6, 270), 'R2': (11.0, 51.0, 180),
     'Q1': (18.0, 34.5, 0), 'R3': (13.2, 38.4, 0), 'C8': (16.8, 39.2, 0), 'C9': (21.0, 39.2, 0), 'C10': (24.4, 39.2, 0),
     'D1': (30.0, 34.0, 180), 'D2': (41.5, 30.0, 180), 'C5': (49.0, 30.0, 180),
     'C1': (20.25, 24.5, 0), 'C2': (33.25, 24.5, 0), 'C3': (46.25, 24.5, 0), 'C4': (59.25, 24.5, 0),
     'J3': (75.0, 27.0, 90), 'J4': (75.4, 39.5, 90), 'R7': (52.0, 56.0, 180), 'R8': (52.0, 59.0, 180),
     'R9': (46.0, 56.0, 180), 'D3': (42.0, 56.0, 0),
-    'J2': (3.15, 18.0, 270), 'F2': (10.8, 27.5, 90), 'R5': (11.4, 16.5, 180), 'R6': (11.4, 19.5, 180),
+    'J2': (2.15, 18.0, 270), 'F2': (10.8, 27.5, 90), 'R5': (11.4, 16.5, 180), 'R6': (11.4, 19.5, 180),
     'J5': (22.46, 58.0, 0), 'R10': (28.96, 54.8, 0), 'R11': (28.96, 59.2, 0),
     'Q2': (7.0, 55.0, 180), 'D4': (6.5, 59.0, 180), 'R12': (11.0, 55.0, 90),
 }

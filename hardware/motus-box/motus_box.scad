@@ -39,8 +39,8 @@ module lid() difference() {
     zb(40.3, 42, -12.4, 4, 0, under + 1); zb(40.3, 42, -11, 4, -4, 1); zb(40.3, 42, 33, 48, -4, under + 1); zb(40.3, 42, 48, 57.5, 11.5, under + 1);
     zb(-42, 35.2, 57, 65.6, under, top); zb(-42, 35.2, 64, 65.6, 7.5, under + 1);   // rear wall, open below: the AZ slider moves there
     zb(31.5, 42, -19.3, -12.3, 0, under + 1);                            // front corners: screw through the board into the mount
-    zb(-39.1, -31.5, -19.3, -11, 0, top); zb(-39.1, -31.5, -12, 7, 3, top); zb(-42, -31.5, 0, 20, under, top);   // left corner: up to the lid's
-    zb(-42, -31.5, -19.3, 0.1, 11.2, top);                               // top face, so it prints from the bed; the slot under it takes the base's own wall
+    zb(-38.6, -31.5, -19.3, -11, 0, top); zb(-42, -31.5, 0, 20, under, top);   // left corner: up to the lid's
+    zb(-42, -31.5, -19.3, 0.4, 11.2, top);                               // top face, so it prints from the bed; the slot under it takes the base's own wall
     zb(-42, -33.5, 56.2, 63.8, -4, under + 1); zb(-42, -36.5, 53.2, 57, 0, under + 1);   // rear corners: on the mount, with a foot on the board's edge
     zb(27, 35.2, 56.2, 63.8, -4, under + 1); zb(27, 35.2, 53.2, 57, 0, under + 1);
     // over the Robin
@@ -54,8 +54,9 @@ module lid() difference() {
   for (p = bosses) at(p[0], p[1]) cylinder(d = 3.4, h = 40);   // plain holes, the heads stand on the lid
   zb(102.2, 125.6, -20, 3, 0, 40); zb(100.7, 126.7, -20, 4.5, top - 1.6, 40);   // opening over the Robin's screen socket
   zb(-42.1, -39.2, -20, -0.01, -1, 11.2);                                // the base's own wall
-  for (z = [18.05, 37.55]) { zb(-43, -39, z - 6.4, z + 6.4, -1.75, 5.05);   // PD and Iris USB-C: a full-size plug body, 12.35 x 6.5 mm
-    zb(-40.8, -39, z - 4.8, z + 4.8, -5, 3.8); }                           // the sockets stand 0.5 mm out of the board, lets the lid drop on
+  for (z = [18.05, 37.55]) zb(-41.2, -39, z - 5.2, z + 5.2, -5, 4.2);   // room for the sockets: the wall is 0.8 mm thick there
+  for (z = [18.05, 37.55]) translate([-43, -z, 1.63]) rotate([90, 0, 90]) linear_extrude(4)   // PD and Iris USB-C: the socket's own shape (8.94 x 3.26 mm)
+    hull() for (y = [-2.85, 2.85]) translate([y, 0]) circle(d = 3.9);                        // plus 0.3 mm; its mouth stands 0.5 mm inside the wall's face
   zb(-21, -9, -8, 3, 0, 30); zb(-2, 7, -2.5, 2, 0, 30);                  // voltage jumper, power LED
   for (x = [-34 : 7 : 30]) zb(x, x + 3, 36, 50, 0, 30);                  // vents: capacitors
   for (d = [14, 34, 54, 75]) for (k = [-1 : 1]) zb(xi + 8, xi + 24, zr - d + k * 5 - 1.5, zr - d + k * 5 + 1.5, 0, 40);   // motor drivers
@@ -71,6 +72,7 @@ module tray() difference() {
       r = p[1] < 0; at(p[0], r ? bz[0] : bz[1]) mirror([0, r ? 1 : 0, 0]) translate([-4, 0, 0]) rotate([90, 0, 90]) linear_extrude(8)
         polygon([[0, under], [8, under], [8, under - 6], [2, under - 12], [0, under - 12]]);
     }
+    zb(xi + 18.6, xi + 33.6, bz[0] + 1, bz[0] + 2.3, floor_, pcb + 7.5);  // back of the mini USB recess
     for (p = rh) at(xi + p[1], zr - p[0]) translate([0, 0, floor_]) cylinder(d = 6, h = pcb - 1.6 - floor_);
   }
   for (p = rh) at(xi + p[1], zr - p[0]) translate([0, 0, floor_ + 1]) cylinder(d = 2.6, h = 12);   // M3 x 6 cut their own thread
@@ -79,7 +81,11 @@ module tray() difference() {
   zb(102.2, 125.6, bz[0] - 1, bz[0] + wall + .1, pcb + 1, 40);           // screen plug, cable leaves sideways
   zb(xi + 1.65, xi + 17.05, bz[0] - 1, bz[0] + 3, pcb - .4, pcb + 2.6);   // TF card
   zb(xi + 1.65, xi + 17.05, bz[0] + 1.1, bz[0] + 3, pcb - .4, pcb + 3);  // its slot stands 1.1 mm out of the board; stay below the screw post's slope (pcb + 3)
-  zb(xi + 20.5, xi + 31.7, bz[0] - 1, bz[0] + 3, pcb - 1.8, pcb + 5.8);  // mini USB plug body
+  at(xi + 26.1, bz[0]) translate([0, 0, pcb + 2]) rotate([90, 0, 0]) mirror([0, 0, 1]) {   // mini USB: Robin's socket ends 2.5 mm behind the wall's face,
+    translate([0, 0, -1.7]) linear_extrude(3) square([11.6, 7.8], center = true);                 // so the plug's body goes into a chamfered recess
+    hull() { translate([0, 0, -.8]) linear_extrude(e) square([11.6, 7.8], center = true); translate([0, 0, e]) linear_extrude(e) square([13.2, 9.4], center = true); }
+    translate([0, 0, -4]) linear_extrude(4) polygon([[-4.2, 2.3], [4.2, 2.3], [4.2, -1], [3.2, -2.3], [-3.2, -2.3], [-4.2, -1]]);   // the socket's own shape
+  }
 }
 module screen_front() difference() {
   union() {

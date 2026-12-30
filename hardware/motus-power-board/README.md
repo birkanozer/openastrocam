@@ -34,7 +34,7 @@ USB-C PD IN (J1) -> CH224A asks for 12, 15 or 20 V (jumper J5)
 - **On at any PD level from 12 V up, off at 5 V.** Q1 is not switched by the CH224A's PG (the datasheet does not
   say whether PG asserts after a fallback) but by VBUS itself: D4 (6.8 V zener) + R12 turn Q2 on above about 8-10 V,
   and Q2 pulls Q1's gate through R2 to -0.5 x VBUS (-6 V at 12 V, -10 V at 20 V): fully on, never half on. At 9 V
-  (a fallback only) it is usually on, at worst partly on; the Robin needs 12 V or more anyway. The green LED (D3) shows the +V rail.
+  (a fallback only) it is usually on, at worst partly on; the Robin needs 12 V or more anyway. The red LED (D3) shows the +V rail.
 - **Slow start.** C9 + C10 (940 nF, gate to drain) make Q1 turn on over about 130 ms at 20 V, so the 4000 µF bank
   charges at about 0.6 A instead of tripping the charger (about 13 W peak and 0.8 J in Q1, about half of the
   AO4407A's single-pulse rating).
@@ -52,7 +52,7 @@ the voltage jumper, IRIS LINK the one beside the capacitors.
 
 | Ref | What | Pins |
 |---|---|---|
-| J1 | USB-C PD input (left edge), the same 16-pin socket as J2 | VBUS, GND, CC1/CC2 (D+/D- unused) |
+| J1 | USB-C PD input (left edge, 1.5 mm out of the board so its mouth ends in the box wall), the same 16-pin socket as J2 | VBUS, GND, CC1/CC2 (D+/D- unused) |
 | J4 | JST XH 4 pin to the Robin | 1 TX -> PA2 (NeoPixel header), 2 RX -> PA3 (J24), 3 GND, 4 SENSE -> J8 pin 1 |
 | J3 | Screw terminal to the Robin's Power in | 1 +V (12/15/20 V), 2 GND |
 | J5 | Voltage jumper, 2 x 3 pins | rows 12V, 15V, 20V (parking); no shunt = 20 V |

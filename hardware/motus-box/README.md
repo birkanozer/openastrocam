@@ -20,6 +20,8 @@ Hardware: 8 M3 heat-set inserts (4 mm holes): 4 in the tray, 4 in `screen_back`.
 8 magnets 6 x 3 mm, half in the case and half in the dock: check the polarity before the glue sets.
 
 Order: Robin into the tray (from the rear, then forward), its cables, the board's cables (J4's plug sits under the lid), lid.
+The lid goes on at a slant: hook its two USB-C holes over the board's sockets with the Robin side about 4 mm higher and the lid
+0.4 mm to the left, then lower that side. Straight down it does not pass the sockets.
 Keep the TX/RX/GND wires twisted together and apart from the motor cables; cross those at a right angle.
 
 Checked against the OAE STEP model at 25-65 degrees latitude: nothing touches, 1.7 mm at the closest. The
