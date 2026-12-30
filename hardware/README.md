@@ -18,6 +18,8 @@ This table is the list of the current ones.
   merge to `dev`. A change to text or pictures only raises nothing.
 - The version is in the name of every file that is printed or ordered: `lid-v0.1.stl`,
   `motus-power-board-v0.1-gerber.zip`. The new file replaces the old one; git keeps the old one.
-- A PCB also has it on the silkscreen (`rev 0.1`).
+- Every PCB has the same three-line name block on the silkscreen: `OpenAstroCam`, the board's name and version
+  (`Iris camera module rev 0.1`), `github.com/birkanozer/openastrocam`.
+- USB-C sockets on our PCBs are the 16-pin type (TYPE-C-31-M-12, LCSC C165948).
 - Source files (`.scad`, `build.py`, `.kicad_pcb`) and folders keep their names without a version, so git can follow them.
 - The same change updates this table and the folder's README.

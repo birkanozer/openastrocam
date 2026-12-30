@@ -141,7 +141,10 @@ PLACE = {
     'Q2': (7.0, 55.0, 180), 'D4': (6.5, 59.0, 180), 'R12': (11.0, 55.0, 90),
 }
 SILK = [  # text, x, y, size (mm), rotation
-    ('OAC Motus power rev 0.1', 19.5, 70.0, 1.4, 0), ('github.com/birkanozer/openastrocam', 19.0, 67.5, 1.0, 0),
+    # name block, the same three lines on every board: project, board and version, repo
+    ('OpenAstroCam', 19.5, 70.0, 1.4, 0),
+    ('Motus power board rev 0.1', 19.5, 67.6, 1.2, 0),
+    ('github.com/birkanozer/openastrocam', 19.5, 65.4, 1.0, 0),
     ('PD IN', 4.4, 46.0, 1.0, 0), ('12-20V', 4.4, 44.3, 1.0, 0),
     ('IRIS LINK', 6.0, 11.6, 1.0, 0), ('NOT USB', 6.0, 9.9, 1.0, 0),
     ('ROBIN', 75.6, 51.6, 1.2, 0), ('+V', 67.3, 27.4, 1.2, 0), ('GND', 66.9, 32.0, 1.2, 0),

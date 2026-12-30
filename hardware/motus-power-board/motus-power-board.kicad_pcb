@@ -8204,7 +8204,7 @@
 		)
 	)
 	(gr_text "github.com/birkanozer/openastrocam"
-		(at 119 107.5 0)
+		(at 119.5 109.6 0)
 		(layer "F.SilkS")
 		(uuid "b12c74bb-d5f8-4c96-9838-bca7c5e4e08f")
 		(effects
@@ -8324,6 +8324,17 @@
 			)
 		)
 	)
+	(gr_text "Motus power board rev 0.1"
+		(at 119.5 107.400001 0)
+		(layer "F.SilkS")
+		(uuid "df32983b-12eb-4c87-acd8-6799a144b5cb")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.18)
+			)
+		)
+	)
 	(gr_text "GND"
 		(at 166.9 143 0)
 		(layer "F.SilkS")
@@ -8357,10 +8368,10 @@
 			)
 		)
 	)
-	(gr_text "OAC Motus power rev 0.1"
+	(gr_text "OpenAstroCam"
 		(at 119.5 105 0)
 		(layer "F.SilkS")
-		(uuid "df32983b-12eb-4c87-acd8-6799a144b5cb")
+		(uuid "89fb6897-a76f-45b1-8d4a-1cf63031243a")
 		(effects
 			(font
 				(size 1.4 1.4)
