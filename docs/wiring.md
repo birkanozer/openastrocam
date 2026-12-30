@@ -298,6 +298,28 @@ EXTI lines 0 and 11 are taken by the knob (PB0, PB11); no other pin numbered 0 o
 PB10 and PB11 are no longer reserved for a screen: PB11 is now encoder A, and PB10 is free (the
 filament-runout input is unused).
 
+## Motus power board v0.1 (designed, not built)
+
+[hardware/motus-power-board/](../hardware/motus-power-board/README.md) puts the PD input, the hold-up stage below,
+the supply-sense divider and the Iris link socket on one PCB in the OAE board's seat. With it, the Robin E3 is wired
+straight, with no parts in the leads:
+
+| Board | Robin E3 |
+|---|---|
+| J3 pin 1 (+V: 12, 15 or 20 V by the board's jumper; no fuse on the board, the PD charger limits the current) | Power in + |
+| J3 pin 2 (GND) | Power in − |
+| J4 pin 1 TX (220 Ω on the board) | PA2, NeoPixel header |
+| J4 pin 2 RX (220 Ω on the board) | PA3, J24 |
+| J4 pin 3 GND | GND |
+| J4 pin 4 SENSE (100 kΩ / 10 kΩ on the board) | J8 pin 1 (pin 2 needs no wire) |
+
+The link socket (J2) is the cable's Motus end: VBUS at the jumper voltage through a 2 A PTC, both contact rows
+joined, CC open. A jumper sets the PD request to 12, 15 or 20 V (no shunt: 20 V); the output switches on at any level
+from about 8-10 V up and stays off at 5 V. What the PD chip does with a charger that lacks the level asked for
+(drop to the next level or stay at 5 V) is still to be checked on the bench. At 20 V the Mini-360 in the camera
+module (about 23 V limit) runs with little margin; set Settings > Supply to match, or use Supply Auto. The hand-wired parts in the sections below stay valid for a
+build without the board.
+
 ## Power hold-up and filtering (optional, not bench-tested)
 
 Optional. A power bank can drop its output for a moment when a second device is plugged into it, and Motus then

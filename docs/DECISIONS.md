@@ -277,3 +277,5 @@ gets an entry here, and a line there when a session could break it without knowi
   nebulae, and none is at hand. A nebula out of reach or without a usable brightness is "worth trying" on the Pages site, after the
   reached objects and never in their counts. A cluster with nebulosity (OpenNGC `Cl+N`) counts as an open cluster, M 42 apart; a
   nebula other than a planetary under 16 mag/arcsec2 as a whole (an assumption) has no usable brightness. Spec: `plans/m35-pages-calc/design.md`.
+- 2026-12-30 No RTC on the Motus power board (m42, user): unnecessary effort. The phone already sets the clock when it connects,
+  and Iris does it over the internet; an RTC would only help with the LCD alone, without phone and internet.

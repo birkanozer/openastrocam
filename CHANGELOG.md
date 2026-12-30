@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Motus power board v0.1 (designed, not built):** one PCB in the OAE board's seat for the USB-C PD input (asks
+  for 12, 15 or 20 V by jumper, slow start), the 4000 µF hold-up (no main fuse), the supply-sense divider and the Iris link socket; every Robin
+  connection on one edge. KiCad board, Gerber, stencil, BOM and placement files for Robotistan's service in
+  `hardware/motus-power-board/`.
+- **Box for the Robin E3 beside it (prototype, not printed yet):** lid, tray, a clip-in cover for the screen socket, a
+  hand-held screen case and its magnet dock, as OpenSCAD and STL in `hardware/motus-box/`.
+
 ## [v0.25.0-beta.2] - 2026-12-23
 
 Not tried on a real board yet: on Iris only the phone page and the version number changed; Motus is the same as in beta.1.

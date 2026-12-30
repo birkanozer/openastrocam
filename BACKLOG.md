@@ -341,6 +341,14 @@ file. Slices and their order: `docs/architecture.md` §8.
   turns a fixed 256 full steps).
 - Notes: StallGuard cannot read while tracking (too slow); the load check and its baseline graph stay meanwhile.
 
+### m42-motus-board — one power board for the Motus side, a box for the Robin E3, a hand-held screen case · status: designed, to print and to order ([design](plans/archive/m42-motus-board/design.md))
+- [ ] Print `lid` and `tray` first and try them on the mount with the Robin (`hardware/motus-box/`), then order the board
+  (`hardware/motus-power-board/fab/`). Ask Robotistan about the 0.15 mm gap and 0.4 mm drill, and for placement approval.
+- [ ] Screen: check that the LCD's back says ENH12864Z-1 and that its cable passes the 16 x 13 mm notch before printing the case.
+- [ ] Board bring-up with nothing on J2, J3, J4 (its README): VBUS and +V at each jumper position, two chargers; what a charger without
+  20 V does (15 V or 5 V); inrush; dropout hold time; then the Robin, then the link to Iris with the motors running.
+- [ ] After that: drop the prototype note in `docs/wiki/Hardware.md`.
+
 ## Fixes
 - [ ] **WiFi collapses with the camera on (bench 2026-12-29, v0.25.0-beta.1 and beta.2):** 87-100 % ping loss from Iris to the router, 0 % after
   `cam off` (on, off, on again); the page and a WiFi update hang. Strength -55 to -66 dBm. Cause open: ribbon near the antenna, supply

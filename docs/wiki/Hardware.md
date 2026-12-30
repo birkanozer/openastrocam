@@ -188,6 +188,67 @@ and the link-cable tap). The fuse stays after C1 so a short downstream still blo
 - Capacitors do not make a wrong source safe: a charger that negotiates 20 V still gives the Mini-360 more than its
   23 V limit.
 
+## Motus power board (v0.1, prototype)
+
+> **Prototype: not built or tested yet.** Do not order it for your own mount before this note is gone.
+
+A custom PCB that takes the place of the OAE board 1.0 in the mount and carries the PD input, the hold-up capacitors,
+the supply-sense divider and the link socket. Files and details:
+[hardware/motus-power-board](https://github.com/birkanozer/openastrocam/tree/dev/hardware/motus-power-board).
+
+![Motus power board: both USB-C sockets on the left edge, four lying capacitors in front, the Robin's connectors on the right edge](images/motus-power-board-iso.png)
+
+![Motus power board from above: PD IN, IRIS LINK, voltage jumper, test pads, Robin signal and power connectors](images/motus-power-board-top.png)
+
+**PD IN and IRIS LINK look the same.** The charger goes into PD IN, beside the voltage jumper; IRIS LINK is beside the
+capacitors and is not USB.
+
+### Voltage jumper J5
+
+The board asks the charger for 12, 15 or 20 V. One jumper shunt on the J5 row marked **12V**, **15V** or **20V**
+picks the voltage. The 20V row connects nothing: it is a parking spot for the shunt.
+
+- **No shunt means 20 V.** A lost shunt does not leave the board off; it asks for 20 V.
+- **One shunt only.** Two shunts give a setting the PD chip does not know.
+- **Unplug the charger before you move the shunt.** The chip reads the setting when power comes on.
+- **The link cable carries the same voltage.** The hand-wired camera module's Mini-360 is meant for 15 V (see
+  [Camera module power](#camera-module-power)); its limit is about 23 V, so 20 V leaves little margin. A camera
+  module board with a wider input is planned.
+- **Set Motus's supply to match** (Settings > Supply, or Supply Auto with the
+  [supply sense](Supply-Sense)), so the motor speeds suit the voltage.
+- **A charger without the level you ask for:** the PD chip's datasheet does not say whether it then drops to the
+  next lower level (20 to 15 V) or stays at 5 V. At 5 V the board stays off (the green LED is dark): move the shunt
+  to a lower row.
+- The board switches its output on at any level from 12 V up and keeps it off at 5 V.
+
+These warnings are printed on the board next to J5.
+
+### Motus box: for the board and the Robin E3 (v0.1, prototype)
+
+Printed parts for the mount: one lid over the power board and over a tray beside it, on the AZ motor side, that holds the
+Robin E3. Not printed or tried on a mount yet. Print files, screws and the order of assembly:
+[hardware/motus-box](https://github.com/birkanozer/openastrocam/tree/dev/hardware/motus-box). The pictures are drawings
+from the model; the boards in them are plain blocks.
+
+![The box on the mount: orange lid, yellow tray, white cover over the screen socket](images/motus-box-on-mount.png)
+
+The parts, from the top: cover, lid, Robin E3 (blue) and power board (green), tray.
+
+![The box taken apart](images/motus-box-exploded.png)
+
+Without the lid. The red cable is the Robin's supply, in the channel behind it.
+
+![Inside the box: power board in the mount, Robin E3 in the tray, supply cable behind the Robin](images/motus-box-inside.png)
+
+The other side of the mount: PD IN and IRIS LINK.
+
+![The two USB-C openings in the lid](images/motus-box-usb-side.png)
+
+The screen stays loose on its own cable, in a hand-held case: hang it by the hole, or put it on the magnet dock strapped to a
+tripod leg. The case fits the stock Ender 3 LCD (ENH12864Z-1), not the V2's colour screen.
+
+![Screen case from the front and the back, and the magnet dock](images/motus-screen-case.png)
+
 ## Safety
 
 - **Flash Motus only with the board on its 12/24 V supply**, and never wire the ST-Link's 3V3 pin. An ST-Link alone
