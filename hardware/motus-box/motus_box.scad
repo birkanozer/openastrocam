@@ -8,7 +8,7 @@ $fn = 40; e = 0.01;
 //   magnets (6 x 3 mm, as in the camera cap) in its back.  dock: magnet plate, strapped to a tripod leg.
 //   cover: L-shaped, closes the opening over and in front of the Robin's screen socket (J26); a notch lets the cable out sideways.
 show = "lid";                      // lid | tray | screen_front | screen_back | dock | cover | robin | board | lcd
-under = 15; top = 19; wall = 2;    // tallest power board part is 14 mm
+under = 15; top = 17.6; wall = 2;  // tallest power board part is 14 mm; the mount's body comes down to 19.5 mm at 65 deg. The lid's top is one plane: it prints on it
 xi = 61.5; zr = 84.5;              // Robin corner: stepper side at x = xi, power end at z = zr
 pcb = 0;                           // Robin's top face, level with the power board: 15 mm for its sockets and plugs under the lid
 floor_ = -7.5; ft = 2.4;          // tray underside and thickness; 3.5 mm under the Robin for solder tails
@@ -17,7 +17,7 @@ bosses = [[70, bz[0] + 4], [bx[1] - 4, bz[0] + 4], [70, bz[1] - 4], [112, bz[1] 
 rh = [[20.40, 3.0], [82.55, 3.0], [2.57, 38.0], [34.34, 40.6], [98.22, 67.5]]; // vendor size drawing, V1.1_003
 lean = 12; sy = -34.2;             // screen tilt and its centre along the mount
 xb = bx[1] + .3 + (top - floor_) * tan(lean);               // lower back edge of the screen case
-print = false;                     // true: each part lies as it should be printed; only the lid needs supports (under its front slope and front left corner)
+print = false;                     // true: each part lies as it should be printed; none needs supports
 // LCD frame, used by the screen parts: x right, y up, z = 0 the PCB's back
 lh = [[-43.95, -24], [43.95, -24], [-43.95, 40.9], [43.95, 40.9]];   // LCD holes
 mg = [[-18, -18], [18, -18], [-18, 18], [18, 18]]; md = 6.15; mt = 3.3;   // magnets, the same pattern in the case and the dock
@@ -27,19 +27,20 @@ module rbox(x, y, h) { translate([2 - x / 2, -y / 2, 0]) cube([x - 4, y, h]); tr
 module box(a, b) translate(a) cube(b - a);
 module at(x, z) translate([x, -z, 0]) children();
 module zb(x0, x1, z0, z1, h0, h1) box([x0, -z1, h0], [x1, -z0, h1]);   // box given in mount z
-module frontslope(t) translate([-42, 0, 0]) rotate([90, 0, 90]) linear_extrude(71)   // follows the tilted body at 65 deg
-  polygon([[-17, 18], [-10, 17.6], [-5, 16.2], [0, 12.6], [5, 9.2], [10, 5.4], [10, 5.4 - t], [5, 9.2 - t], [0, 12.6 - t], [-5, 16.2 - t], [-10, 15], [-17, 15]]);
+module frontslope() translate([-42, 0, 0]) rotate([90, 0, 90]) linear_extrude(71)   // under the tilted body at 65 deg; 45 deg, prints without support
+  polygon([[-17, top], [-8, top], [7, top - 15], [7, top - 17.4], [-7.8, under], [-17, under]]);
 module lid() difference() {
   union() {
-    zb(-42, 42, 17, 57.5, under, top); zb(-42, 42, 10, 17, under, 17.6);
-    frontslope(2);
-    zb(29, 42, -19.5, 17, under, 18);                                    // strip over the Robin ports
+    zb(-42, 42, 10, 57.5, under, top);
+    frontslope();
+    zb(29, 42, -19.5, 17, under, top);                                    // strip over the Robin ports
     zb(-42, -40.3, 10.5, 63.8, -4, under + 1); zb(-42, -33.5, 63, 65.6, 1.5, under + 1); zb(27, 35.2, 63, 65.6, 1.5, under + 1); 
-    translate([-42, 0, 0]) rotate([90, 0, 90]) linear_extrude(1.7) polygon([[-10.6, .2], [-.3, .2], [-.3, 12.2], [-5, 15.7], [-10.6, 16]]);   // walls, on the base's step
-    zb(40.3, 42, -12.4, 4, -4, under + 1); zb(40.3, 42, 33, 48, -4, under + 1); zb(40.3, 42, 48, 57.5, 11.5, under + 1);
+    zb(-42, -40.3, .3, 10.6, .2, under + 1);                             // walls, on the base's step
+    zb(40.3, 42, -12.4, 4, 0, under + 1); zb(40.3, 42, -11, 4, -4, 1); zb(40.3, 42, 33, 48, -4, under + 1); zb(40.3, 42, 48, 57.5, 11.5, under + 1);
     zb(-42, 35.2, 57, 65.6, under, top); zb(-42, 35.2, 64, 65.6, 7.5, under + 1);   // rear wall, open below: the AZ slider moves there
     zb(31.5, 42, -19.3, -12.3, 0, under + 1);                            // front corners: screw through the board into the mount
-    zb(-39.1, -31.5, -19.3, -11, 0, 8); zb(-39.1, -32, -12, 7, 3, 8);
+    zb(-39.1, -31.5, -19.3, -11, 0, top); zb(-39.1, -31.5, -12, 7, 3, top); zb(-42, -31.5, 0, 20, under, top);   // left corner: up to the lid's
+    zb(-42, -31.5, -19.3, 0.1, 11.2, top);                               // top face, so it prints from the bed; the slot under it takes the base's own wall
     zb(-42, -33.5, 56.2, 63.8, -4, under + 1); zb(-42, -36.5, 53.2, 57, 0, under + 1);   // rear corners: on the mount, with a foot on the board's edge
     zb(27, 35.2, 56.2, 63.8, -4, under + 1); zb(27, 35.2, 53.2, 57, 0, under + 1);
     // over the Robin
@@ -50,12 +51,12 @@ module lid() difference() {
   for (p = [[-36, -15], [36, -15], [-37.5, 60.5], [31, 61]]) at(p[0], p[1]) translate([0, 0, -9]) cylinder(d = 3.4, h = 40);
   at(-36, -15) translate([0, 0, 8]) cylinder(d = 6.4, h = 30); at(36, -15) translate([0, 0, 11]) cylinder(d = 6.4, h = 30);   // M3 x 16, M3 x 20
   for (p = [[-37.5, 60.5], [31, 61]]) at(p[0], p[1]) translate([0, 0, 2]) cylinder(d = 6.2, h = 30);   // M3 x 12
-  for (p = bosses) at(p[0], p[1]) { cylinder(d = 3.4, h = 40); translate([0, 0, top - 1.8]) cylinder(d = 6.4, h = 9); }
+  for (p = bosses) at(p[0], p[1]) cylinder(d = 3.4, h = 40);   // plain holes, the heads stand on the lid
   zb(102.2, 125.6, -20, 3, 0, 40); zb(100.7, 126.7, -20, 4.5, top - 1.6, 40);   // opening over the Robin's screen socket
   zb(-42.1, -39.2, -20, -0.01, -1, 11.2);                                // the base's own wall
   for (z = [18.05, 37.55]) { zb(-43, -39, z - 6.4, z + 6.4, -1.75, 5.05);   // PD and Iris USB-C: a full-size plug body, 12.35 x 6.5 mm
     zb(-40.8, -39, z - 4.8, z + 4.8, -5, 3.8); }                           // the sockets stand 0.5 mm out of the board, lets the lid drop on
-  zb(-21, -9, -8, 3, 2, 30); zb(-2, 7, -2.5, 2, 0, 30);                  // voltage jumper, power LED
+  zb(-21, -9, -8, 3, 0, 30); zb(-2, 7, -2.5, 2, 0, 30);                  // voltage jumper, power LED
   for (x = [-34 : 7 : 30]) zb(x, x + 3, 36, 50, 0, 30);                  // vents: capacitors
   for (d = [14, 34, 54, 75]) for (k = [-1 : 1]) zb(xi + 8, xi + 24, zr - d + k * 5 - 1.5, zr - d + k * 5 + 1.5, 0, 40);   // motor drivers
 }
